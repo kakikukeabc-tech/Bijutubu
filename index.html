@@ -3,589 +3,314 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>美術部 蔵書データベース</title>
+  <title>美術サークル 蔵書管理データベース</title>
   <style>
     :root {
-      --bg-page: #ffffff;
-      --bg-subtle: #fbfbfa;
-      --bg-hover: #f5f5f4;
-      --bg-selected: #eef6ff;
-      --border-light: #e9e9e7;
-      --border-medium: #d3d3cf;
-      --text-primary: #37352f;
-      --text-secondary: #787774;
-      --text-muted: #9b9a97;
-      --accent-blue: #2383e2;
-      --accent-blue-hover: #1b6ec2;
-      --accent-blue-bg: #e7f3fe;
+      --bg: #ffffff;
+      --bg-sub: #f7f7f5;
+      --bg-hover: #f1f1ef;
+      --border: #e6e6e4;
+      --text: #37352f;
+      --text-muted: #787774;
+      --accent: #2383e2;
+      --accent-hover: #1a6ec2;
       --danger: #eb5757;
-      --danger-bg: #fdecec;
-      --radius-sm: 4px;
-      --radius-md: 8px;
-      --radius-lg: 12px;
-      --shadow-sm: 0 1px 2px rgba(15, 15, 15, 0.05);
-      --shadow-md: 0 4px 16px rgba(15, 15, 15, 0.08), 0 0 0 1px rgba(15, 15, 15, 0.05);
-      --shadow-modal: 0 16px 40px rgba(15, 15, 15, 0.16), 0 0 0 1px rgba(15, 15, 15, 0.06);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      --cat-art-bg: #fef9c3;
+      --cat-art-text: #854d0e;
+      --cat-guide-bg: #dcfce7;
+      --cat-guide-text: #166534;
+      --cat-story-bg: #e0f2fe;
+      --cat-story-text: #075985;
+      --radius: 6px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-page);
-      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      color: var(--text);
+      background: var(--bg);
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
     }
 
-    /* Layout Container */
-    .app-container {
-      max-width: 1280px;
+    .container {
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 36px 28px 64px;
+      padding: 32px 24px 64px;
     }
 
-    /* Page Header (Notion-inspired) */
-    .page-header {
-      margin-bottom: 24px;
-    }
-
-    .page-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 10px;
-    }
-
-    .page-title-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .page-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-md);
-      background: #f7f6f3;
-      border: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-primary);
-      flex-shrink: 0;
+    header {
+      margin-bottom: 20px;
     }
 
     h1 {
       font-size: 26px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .page-subtitle {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-    }
-
-    /* Stats Badges */
-    .stats-bar {
+      margin: 0 0 6px;
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
     }
 
-    .stat-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-light);
-      color: var(--text-secondary);
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin: 0 0 16px;
     }
 
-    .stat-badge strong {
-      color: var(--text-primary);
+    .rule-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .rule-box-title {
       font-weight: 600;
-      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+      color: var(--text);
     }
 
-    .stat-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+    .rule-box ul {
+      margin: 4px 0 0;
+      padding-left: 20px;
+      color: var(--text-muted);
     }
-    .dot-total { background: #6b7280; }
-    .dot-available { background: #0f9d58; }
-    .dot-loaned { background: #f2994a; }
 
-    /* Toolbar (Tabs + Search + Actions) */
     .toolbar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 12px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border);
       margin-bottom: 16px;
     }
 
-    .category-tabs {
+    .tabs {
       display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      max-width: 100%;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .tab-btn {
-      appearance: none;
-      border: none;
       background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 13.5px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      padding: 6px 12px;
+      font-size: 13px;
       font-weight: 500;
-      padding: 6px 11px;
-      border-radius: var(--radius-sm);
+      color: var(--text-muted);
       cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .tab-btn:hover {
       background: var(--bg-hover);
-      color: var(--text-primary);
+      color: var(--text);
     }
 
     .tab-btn.active {
-      background: #efefef;
-      color: var(--text-primary);
+      background: var(--bg-sub);
+      color: var(--text);
       font-weight: 600;
+      border-color: var(--border);
     }
 
-    .toolbar-right {
+    .tab-count {
+      font-size: 11px;
+      background: #e9e9e7;
+      padding: 1px 6px;
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+
+    .actions {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-left: auto;
-    }
-
-    /* Search Input */
-    .search-box {
-      position: relative;
-      display: flex;
       align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 10px;
-      color: var(--text-muted);
-      pointer-events: none;
-      display: flex;
     }
 
     .search-input {
-      width: 240px;
-      height: 32px;
-      padding: 0 28px 0 32px;
-      font-family: inherit;
-      font-size: 13.5px;
-      color: var(--text-primary);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      width: 220px;
       outline: none;
-      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
+      transition: border-color 0.15s;
     }
 
     .search-input:focus {
-      background: #ffffff;
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(35, 131, 226, 0.15);
+      border-color: var(--accent);
     }
 
-    .search-clear {
-      position: absolute;
-      right: 6px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 14px;
-      padding: 2px 4px;
-      border-radius: 3px;
-      display: none;
-    }
-    .search-clear.visible {
-      display: block;
-    }
-    .search-clear:hover {
-      color: var(--text-primary);
-      background: var(--bg-hover);
-    }
-
-    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 32px;
-      padding: 0 12px;
-      font-family: inherit;
-      font-size: 13.5px;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
       font-weight: 500;
-      border-radius: var(--radius-sm);
       cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.15s;
     }
 
-    .btn-secondary {
-      background: #ffffff;
-      color: var(--text-primary);
-      border: 1px solid var(--border-medium);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .btn-secondary:hover {
+    .btn:hover {
       background: var(--bg-hover);
     }
 
     .btn-primary {
-      background: var(--accent-blue);
+      background: var(--accent);
       color: #ffffff;
-      border: 1px solid var(--accent-blue);
-      box-shadow: var(--shadow-sm);
+      border-color: var(--accent);
     }
 
     .btn-primary:hover {
-      background: var(--accent-blue-hover);
-      border-color: var(--accent-blue-hover);
+      background: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 3px 8px;
+      font-size: 12px;
     }
 
     .btn-danger {
-      background: var(--danger);
-      color: #ffffff;
-      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
     }
 
     .btn-danger:hover {
-      background: #d94343;
+      background: #fee2e2;
     }
 
-    /* Table Wrapper */
-    .table-wrapper {
-      width: 100%;
+    .table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
+      font-size: 14px;
       text-align: left;
-      font-size: 13.5px;
-    }
-
-    thead {
-      background: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-light);
     }
 
     th {
-      padding: 9px 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      font-size: 12.5px;
+      background: var(--bg-sub);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
       user-select: none;
-      border-right: 1px solid var(--border-light);
-    }
-
-    th:last-child {
-      border-right: none;
-    }
-
-    th.sortable {
       cursor: pointer;
-      transition: background 0.12s ease, color 0.12s ease;
     }
 
-    th.sortable:hover {
+    th:hover {
       background: var(--bg-hover);
-      color: var(--text-primary);
+      color: var(--text);
     }
 
-    .th-content {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    th.no-sort {
+      cursor: default;
     }
 
-    .sort-indicator {
-      display: inline-flex;
-      flex-direction: column;
-      font-size: 9px;
-      line-height: 1;
+    th.no-sort:hover {
+      background: var(--bg-sub);
       color: var(--text-muted);
-      opacity: 0.5;
-    }
-
-    th.sort-asc .sort-indicator,
-    th.sort-desc .sort-indicator {
-      opacity: 1;
-      color: var(--accent-blue);
-    }
-
-    tbody tr {
-      border-bottom: 1px solid var(--border-light);
-      transition: background-color 0.12s ease;
-    }
-
-    tbody tr:last-child {
-      border-bottom: none;
-    }
-
-    tbody tr:hover {
-      background-color: var(--bg-hover);
     }
 
     td {
       padding: 10px 12px;
-      vertical-align: middle;
-      border-right: 1px solid var(--border-light);
-      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
-    td:last-child {
-      border-right: none;
+    tr:last-child td {
+      border-bottom: none;
     }
 
-    .col-no {
-      width: 56px;
-      text-align: center;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      font-size: 12.5px;
+    tbody tr:hover {
+      background: var(--bg-hover);
     }
 
-    .col-title {
-      min-width: 220px;
-      font-weight: 500;
-    }
-
-    .book-title-text {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text-primary);
-    }
-
-    .book-icon {
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-
-    .col-author {
-      min-width: 140px;
-      color: var(--text-primary);
-    }
-
-    .col-category {
-      min-width: 135px;
-      white-space: nowrap;
-    }
-
-    .col-year {
-      width: 86px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .col-status {
-      width: 112px;
-      white-space: nowrap;
-    }
-
-    .col-memo {
-      min-width: 180px;
-      color: var(--text-secondary);
-      font-size: 13px;
-    }
-
-    .col-actions {
-      width: 104px;
-      white-space: nowrap;
-      text-align: right;
-    }
-
-    /* Category Pill Badges (Notion Color Palette) */
-    .cat-badge {
-      display: inline-flex;
-      align-items: center;
+    .badge {
+      display: inline-block;
       padding: 2px 8px;
       border-radius: 4px;
       font-size: 12px;
       font-weight: 500;
-      line-height: 1.4;
+      white-space: nowrap;
     }
 
-    .cat-technique { background: #e7f3fe; color: #1b6ec2; }   /* デッサン・技法: Blue */
-    .cat-artbook   { background: #f3e8ff; color: #7e22ce; }   /* 画集・作品集: Purple */
-    .cat-color     { background: #fef3c7; color: #b45309; }   /* 色彩・デザイン: Yellow/Amber */
-    .cat-history   { background: #dcfce7; color: #15803d; }   /* 美術史・評論: Green */
-    .cat-other     { background: #f1f1ef; color: #57534e; }   /* その他: Gray */
-
-    /* Status Toggle Badge */
-    .status-btn {
-      appearance: none;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: transform 0.1s ease, filter 0.15s ease;
+    .badge-art {
+      background: var(--cat-art-bg);
+      color: var(--cat-art-text);
     }
 
-    .status-btn:hover {
-      filter: brightness(0.95);
+    .badge-guide {
+      background: var(--cat-guide-bg);
+      color: var(--cat-guide-text);
     }
 
-    .status-btn:active {
-      transform: scale(0.97);
+    .badge-story {
+      background: var(--cat-story-bg);
+      color: var(--cat-story-text);
     }
 
-    .status-available {
-      background: #e6f4ea;
-      color: #137333;
+    .col-title {
+      font-weight: 600;
+      min-width: 220px;
     }
 
-    .status-available .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #1e8e3e;
+    .col-desc {
+      min-width: 240px;
+      color: #4a4842;
     }
 
-    .status-loaned {
-      background: #fef0e1;
-      color: #b45309;
+    .col-owner {
+      white-space: nowrap;
+      min-width: 80px;
     }
 
-    .status-loaned .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #ea8600;
+    .col-note {
+      min-width: 180px;
+      color: var(--text-muted);
+      font-size: 13px;
     }
 
-    /* Row Action Buttons */
-    .row-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    .col-actions {
+      white-space: nowrap;
+      text-align: right;
+      width: 100px;
     }
 
-    .icon-action-btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 4px 7px;
-      border-radius: var(--radius-sm);
-      font-family: inherit;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .icon-action-btn:hover {
-      background: #ffffff;
-      border-color: var(--border-medium);
-      color: var(--text-primary);
-    }
-
-    .icon-action-btn.delete:hover {
-      background: var(--danger-bg);
-      border-color: #f8c9c9;
-      color: var(--danger);
-    }
-
-    /* Empty State */
     .empty-state {
-      padding: 48px 20px;
       text-align: center;
-      color: var(--text-secondary);
-    }
-
-    .empty-state p {
-      margin-bottom: 12px;
+      padding: 40px 16px;
+      color: var(--text-muted);
       font-size: 14px;
     }
 
-    /* Footer */
-    .table-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 12px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .reset-link {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 12px;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    .reset-link:hover {
-      color: var(--text-secondary);
-    }
-
-    /* Modal Dialog */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -593,1290 +318,552 @@
       display: none;
       align-items: center;
       justify-content: center;
+      z-index: 100;
       padding: 16px;
-      z-index: 1000;
-      animation: fadeIn 0.15s ease;
     }
 
     .modal-backdrop.open {
       display: flex;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    .modal-card {
-      background: #ffffff;
+    .modal {
+      background: var(--bg);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
       width: 100%;
       max-width: 480px;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-modal);
-      overflow: hidden;
-      animation: slideUp 0.16s ease;
+      padding: 24px;
     }
 
-    .modal-card.modal-sm {
-      max-width: 380px;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(8px); opacity: 0.9; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .modal-header h2 {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .modal-close {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
+    .modal h2 {
+      margin: 0 0 16px;
       font-size: 18px;
-      line-height: 1;
-      padding: 4px 6px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-    }
-
-    .modal-close:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-    }
-
-    .modal-body {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
     }
 
     .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+      margin-bottom: 14px;
     }
 
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
     }
 
-    label {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    label .required {
-      color: var(--danger);
-      margin-left: 2px;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    select,
-    textarea {
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
       width: 100%;
       padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
       font-family: inherit;
-      font-size: 13.5px;
-      color: var(--text-primary);
-      background: #ffffff;
-      border: 1px solid var(--border-medium);
-      border-radius: var(--radius-sm);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    select:focus,
-    textarea:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(35, 131, 226, 0.15);
-    }
-
-    textarea {
+    .form-group textarea {
       resize: vertical;
-      min-height: 68px;
+      min-height: 70px;
     }
 
     .modal-footer {
       display: flex;
-      align-items: center;
       justify-content: flex-end;
       gap: 8px;
-      padding: 14px 20px;
-      background: var(--bg-subtle);
-      border-top: 1px solid var(--border-light);
-    }
-
-    /* Toast Notification */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #2f2e2b;
-      color: #ffffff;
-      font-size: 13px;
-      padding: 10px 16px;
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-md);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 1200;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Responsive Adjustments */
-    @media (max-width: 768px) {
-      .app-container {
-        padding: 20px 14px 48px;
-      }
-
-      h1 {
-        font-size: 21px;
-      }
-
-      .toolbar-right {
-        width: 100%;
-      }
-
-      .search-box {
-        flex: 1;
-      }
-
-      .search-input {
-        width: 100%;
-      }
-
-      .form-row {
-        grid-template-columns: 1fr;
-      }
+      margin-top: 20px;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="page-header">
-      <div class="page-title-row">
-        <div class="page-title-group">
-          <div class="page-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              <path d="M8 7h8"></path>
-              <path d="M8 11h6"></path>
-            </svg>
-          </div>
-          <h1>美術部 蔵書データベース</h1>
-        </div>
-        <div class="stats-bar" id="stats-bar">
-          <span class="stat-badge"><span class="stat-dot dot-total"></span>総蔵書 <strong id="stat-total">0</strong> 冊</span>
-          <span class="stat-badge"><span class="stat-dot dot-available"></span>保管中 <strong id="stat-available">0</strong> 冊</span>
-          <span class="stat-badge"><span class="stat-dot dot-loaned"></span>貸出中 <strong id="stat-loaned">0</strong> 冊</span>
-        </div>
+  <div class="container">
+    <header>
+      <h1>美術サークル 蔵書・資料データベース</h1>
+      <p class="subtitle">美術サークルに置いてある書籍・画集・映像資料の一覧と管理ページです。</p>
+      <div class="rule-box">
+        <div class="rule-box-title">利用・記載ルール（例）</div>
+        <ul>
+          <li>本は主に<strong>「画集・写真集・図鑑など」「指南書」「物語など」</strong>の3ジャンルで分けています。</li>
+          <li>持ち主が記載されている本は、コメント・備考欄の条件（例：「持ち出し厳禁」「3日以内なら持ち出し可・声掛け不要」など）を確認してください。</li>
+          <li>この画面で行った「追加・編集・削除」はこのブラウザに自動保存されます。全体へ反映したい場合はCSV書き出し機能をご利用ください。</li>
+        </ul>
       </div>
-      <p class="page-subtitle">部室の本棚にある画集・技法書・美術史資料の一覧です。検索・並び替え・貸出状況の切り替えやCSV入出力が行えます。</p>
     </header>
 
-    <!-- Toolbar -->
     <div class="toolbar">
-      <div class="category-tabs" id="category-tabs" role="tablist" aria-label="カテゴリ絞り込み">
-        <button type="button" class="tab-btn active" data-category="all">すべて</button>
-        <button type="button" class="tab-btn" data-category="デッサン・技法">デッサン・技法</button>
-        <button type="button" class="tab-btn" data-category="画集・作品集">画集・作品集</button>
-        <button type="button" class="tab-btn" data-category="色彩・デザイン">色彩・デザイン</button>
-        <button type="button" class="tab-btn" data-category="美術史・評論">美術史・評論</button>
-        <button type="button" class="tab-btn" data-category="その他">その他</button>
+      <div class="tabs" id="category-tabs">
+        <button class="tab-btn active" data-cat="ALL">すべて <span class="tab-count" id="count-ALL">0</span></button>
+        <button class="tab-btn" data-cat="画集・写真集・図鑑など">画集・写真集・図鑑など <span class="tab-count" id="count-art">0</span></button>
+        <button class="tab-btn" data-cat="指南書">指南書 <span class="tab-count" id="count-guide">0</span></button>
+        <button class="tab-btn" data-cat="物語など">物語など <span class="tab-count" id="count-story">0</span></button>
       </div>
 
-      <div class="toolbar-right">
-        <div class="search-box">
-          <span class="search-icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </span>
-          <input type="text" id="search-input" class="search-input" placeholder="タイトル・著者・メモを検索..." aria-label="蔵書を検索" />
-          <button type="button" id="search-clear" class="search-clear" title="検索をクリア" aria-label="検索をクリア">✕</button>
-        </div>
-
-        <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display: none;" />
-        <button type="button" id="btn-import-csv" class="btn btn-secondary" title="CSVファイルからデータを読み込み">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
+      <div class="actions">
+        <input type="text" id="search-input" class="search-input" placeholder="タイトル・解説・持ち主で検索..." />
+        <button class="btn btn-primary" id="btn-add">＋ 本を追加</button>
+        <button class="btn" id="btn-export">CSV出力</button>
+        <label class="btn" style="cursor:pointer;">
           CSV読込
-        </button>
-
-        <button type="button" id="btn-export-csv" class="btn btn-secondary" title="現在の蔵書リストをCSVでダウンロード">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          CSV書出
-        </button>
-
-        <button type="button" id="btn-add-book" class="btn btn-primary">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          本を追加
-        </button>
+          <input type="file" id="csv-import" accept=".csv" style="display:none;" />
+        </label>
+        <button class="btn" id="btn-reset" title="初期データに戻す">初期状態に戻す</button>
       </div>
     </div>
 
-    <!-- Data Table -->
-    <div class="table-wrapper">
-      <table id="books-table">
+    <div class="table-wrap">
+      <table>
         <thead>
           <tr>
-            <th class="col-no sortable" data-sort="index">
-              <span class="th-content">No. <span class="sort-indicator">▲▼</span></span>
-            </th>
-            <th class="col-title sortable" data-sort="title">
-              <span class="th-content">書籍タイトル <span class="sort-indicator">▲▼</span></span>
-            </th>
-            <th class="col-author sortable" data-sort="author">
-              <span class="th-content">著者・監修 <span class="sort-indicator">▲▼</span></span>
-            </th>
-            <th class="col-category sortable" data-sort="category">
-              <span class="th-content">カテゴリ <span class="sort-indicator">▲▼</span></span>
-            </th>
-            <th class="col-year sortable" data-sort="year">
-              <span class="th-content">出版年 <span class="sort-indicator">▲▼</span></span>
-            </th>
-            <th class="col-status sortable" data-sort="status">
-              <span class="th-content">状態 <span class="sort-indicator">▲▼</span></span>
-            </th>
-            <th class="col-memo sortable" data-sort="memo">
-              <span class="th-content">メモ・保管場所 <span class="sort-indicator">▲▼</span></span>
-            </th>
-            <th class="col-actions">操作</th>
+            <th data-sort="category">ジャンル ↕</th>
+            <th data-sort="title">タイトル ↕</th>
+            <th data-sort="description">解説 ↕</th>
+            <th data-sort="owner">持ち主 ↕</th>
+            <th data-sort="note">コメント・備考欄 ↕</th>
+            <th class="no-sort" style="text-align:right;">操作</th>
           </tr>
         </thead>
-        <tbody id="books-tbody">
-          <!-- Rows injected via JS -->
-        </tbody>
+        <tbody id="book-tbody"></tbody>
       </table>
-    </div>
-
-    <!-- Table Footer -->
-    <div class="table-footer">
-      <span id="filter-summary">全 0 件を表示中（状態のバッジをクリックすると保管中／貸出中を切り替えられます）</span>
-      <button type="button" id="btn-reset-data" class="reset-link">初期サンプルデータに戻す</button>
     </div>
   </div>
 
-  <!-- Add / Edit Book Modal -->
-  <div class="modal-backdrop" id="book-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="modal-title">新しい本を追加</h2>
-        <button type="button" class="modal-close" id="modal-close-btn" aria-label="閉じる">✕</button>
-      </div>
+  <!-- 追加・編集モーダル -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <h2 id="modal-title">本を追加</h2>
       <form id="book-form">
-        <div class="modal-body">
-          <input type="hidden" id="book-id" />
-
-          <div class="form-group">
-            <label for="book-title">書籍タイトル<span class="required">*</span></label>
-            <input type="text" id="book-title" required placeholder="例：ルーミス先生のやさしい人物画" />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="book-author">著者・監修</label>
-              <input type="text" id="book-author" placeholder="例：アンドリュー・ルーミス" />
-            </div>
-            <div class="form-group">
-              <label for="book-year">出版年</label>
-              <input type="number" id="book-year" min="1800" max="2099" placeholder="例：2010" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="book-category">カテゴリ</label>
-              <select id="book-category">
-                <option value="デッサン・技法">デッサン・技法</option>
-                <option value="画集・作品集">画集・作品集</option>
-                <option value="色彩・デザイン">色彩・デザイン</option>
-                <option value="美術史・評論">美術史・評論</option>
-                <option value="その他">その他</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="book-status">状態</label>
-              <select id="book-status">
-                <option value="保管中">保管中</option>
-                <option value="貸出中">貸出中</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="book-memo">メモ・保管場所</label>
-            <textarea id="book-memo" placeholder="例：第1本棚・上段 / 2年佐藤へ貸出中 など"></textarea>
-          </div>
+        <input type="hidden" id="book-id" />
+        <div class="form-group">
+          <label for="book-category">ジャンル</label>
+          <select id="book-category" required>
+            <option value="画集・写真集・図鑑など">画集・写真集・図鑑など</option>
+            <option value="指南書">指南書</option>
+            <option value="物語など">物語など</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="book-title">タイトル *</label>
+          <input type="text" id="book-title" required placeholder="例：解剖学アトラス" />
+        </div>
+        <div class="form-group">
+          <label for="book-desc">解説</label>
+          <textarea id="book-desc" placeholder="内容のメモや特徴"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="book-owner">持ち主</label>
+          <input type="text" id="book-owner" placeholder="サークル所有の場合は空欄" />
+        </div>
+        <div class="form-group">
+          <label for="book-note">コメント・備考欄</label>
+          <input type="text" id="book-note" placeholder="例：持ち出し厳禁、寄贈品など" />
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" id="modal-cancel-btn">キャンセル</button>
-          <button type="submit" class="btn btn-primary" id="modal-submit-btn">保存する</button>
+          <button type="button" class="btn" id="btn-cancel">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存する</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Confirm Dialog Modal (Delete / Reset / CSV Import) -->
-  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <div class="modal-card modal-sm">
-      <div class="modal-header">
-        <h2 id="confirm-title">確認</h2>
-        <button type="button" class="modal-close" id="confirm-close-btn" aria-label="閉じる">✕</button>
-      </div>
-      <div class="modal-body">
-        <p id="confirm-message" style="font-size: 13.5px; color: var(--text-primary);"></p>
-      </div>
-      <div class="modal-footer" id="confirm-footer">
-        <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">キャンセル</button>
-        <button type="button" class="btn btn-danger" id="confirm-ok-btn">実行する</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
   <script>
-    (function () {
-      'use strict';
+    const STORAGE_KEY = 'art_club_books_v2';
 
-      const STORAGE_KEY = 'art_club_library_books_v1';
+    // 画像から抽出した初期蔵書データ
+    const DEFAULT_BOOKS = [
+      // 画集・写真集・図鑑など
+      { id: '1', category: '画集・写真集・図鑑など', title: 'クレー 現代世界美術全集 愛蔵普及版 １３', description: '', owner: '', note: '' },
+      { id: '2', category: '画集・写真集・図鑑など', title: 'エルンスト/ミロ 現代世界美術全集 愛蔵普及版 １８', description: '', owner: '', note: '' },
+      { id: '3', category: '画集・写真集・図鑑など', title: 'ゴーギャン 現代世界美術全集 愛蔵普及版 ７', description: '', owner: '', note: '' },
+      { id: '4', category: '画集・写真集・図鑑など', title: 'GNOMES Poortvliet/Huygen', description: 'ノームの生活が絵で解説されている本', owner: '', note: '' },
+      { id: '5', category: '画集・写真集・図鑑など', title: '巨匠の世界 フェルメール', description: '', owner: '', note: '' },
+      { id: '6', category: '画集・写真集・図鑑など', title: '巨匠の世界 マティス', description: '', owner: '', note: '' },
+      { id: '7', category: '画集・写真集・図鑑など', title: '巨匠の世界 ロダン', description: '', owner: '', note: '' },
+      { id: '8', category: '画集・写真集・図鑑など', title: 'FLORA 図鑑 植物の世界', description: 'ドアップで植物の写真が載せられている', owner: '', note: '' },
+      { id: '9', category: '画集・写真集・図鑑など', title: '写真集 富士山 季刊風景写真別冊', description: '四季折々の富士山の写真が載っている', owner: '', note: '' },
+      { id: '10', category: '画集・写真集・図鑑など', title: '増刊中央公論 印象派・光と影の画家たち', description: 'モネやルノワールなどの絵とその解説', owner: '', note: '' },
+      { id: '11', category: '画集・写真集・図鑑など', title: '大原美術館Ⅰ海外の絵画と彫刻', description: '', owner: '', note: '' },
+      { id: '12', category: '画集・写真集・図鑑など', title: '１９９７ 生活の絵本 No１３', description: '主婦向けの雑誌 キルトの記事が興味深い', owner: '', note: '' },
+      { id: '13', category: '画集・写真集・図鑑など', title: '一枚の繪 特集 日本大風景傑作集', description: '読者の人気投票を実施したらしい', owner: '', note: '' },
+      { id: '14', category: '画集・写真集・図鑑など', title: '故宮勝概新編 日本語版', description: '宋の時代など、古代中国の品の写真集', owner: '', note: '' },
+      { id: '15', category: '画集・写真集・図鑑など', title: 'ルーヴル美術館 １７世紀ヨーロッパ絵画', description: '文章量多め。17世紀好きは必見', owner: '', note: '' },
+      { id: '16', category: '画集・写真集・図鑑など', title: '週刊アートギャラリー(1999) ドガ', description: 'エドガー・ドガ（1834~1917）', owner: '', note: '' },
+      { id: '17', category: '画集・写真集・図鑑など', title: '第９１回 2016年 道展', description: '', owner: '', note: '' },
+      { id: '18', category: '画集・写真集・図鑑など', title: '目黒雅叙園コレクション 昭和初期の日本画名品展 美人と花鳥', description: '', owner: '', note: '' },
+      { id: '19', category: '画集・写真集・図鑑など', title: 'ゾーヴァの箱舟', description: 'シュールな油絵の画集', owner: '', note: '' },
+      { id: '20', category: '画集・写真集・図鑑など', title: '静物画にひそむ謎・語ー近代日本の静物画ー', description: 'いろんな静物画が見れる 解説文は難しい', owner: '', note: '' },
+      { id: '21', category: '画集・写真集・図鑑など', title: '背景ビジュアル資料５ 洋館・洋風建築', description: '教会から監獄まで全６５０カット収録', owner: '', note: '' },
+      { id: '22', category: '画集・写真集・図鑑など', title: '日本の美しい色と言葉 心に響く和のデザインがつくれる本', description: '日本語と色合いをリンクさせる感覚的な本', owner: '', note: '' },
+      { id: '23', category: '画集・写真集・図鑑など', title: '大地', description: '日本国内から海外まで、自然風景の写真集', owner: '', note: '' },
+      { id: '24', category: '画集・写真集・図鑑など', title: 'daVinci/Raffaello ダヴィンチ/ラファエロ', description: 'ダヴィンチとラファエロの作品と解説', owner: '', note: '' },
+      { id: '25', category: '画集・写真集・図鑑など', title: 'SCARF展 たゆたう、ひらく 2026 作品集', description: 'スカーフ展の作品集 部員の作品もある', owner: '', note: '' },
+      { id: '26', category: '画集・写真集・図鑑など', title: 'Chagall/Dufy シャガール/デュフィ', description: '作品と解説', owner: '', note: '' },
+      { id: '27', category: '画集・写真集・図鑑など', title: 'クラシックカー大全', description: '車好きは読んだほうがいい', owner: '', note: '' },
+      { id: '28', category: '画集・写真集・図鑑など', title: 'Journey to Nowhere', description: '加藤さんというＯＢが作った本 黎明期のAIが使われている', owner: '', note: '' },
+      { id: '29', category: '画集・写真集・図鑑など', title: 'ざんねんなクルマ事典', description: 'ざんねんなクルマの事例が載っています', owner: '', note: '' },
+      { id: '30', category: '画集・写真集・図鑑など', title: 'ますます！ざんねんなクルマ事典', description: 'ざんねんなクルマの事例が載っています', owner: '', note: '' },
+      { id: '31', category: '画集・写真集・図鑑など', title: '四苦抜きのすすめ', description: '嘘が書いてある', owner: '', note: '' },
+      { id: '32', category: '画集・写真集・図鑑など', title: '江戸商売図絵', description: '江戸時代の絵がたくさん載っている', owner: '', note: '' },
+      { id: '33', category: '画集・写真集・図鑑など', title: '江戸庶民風俗図絵', description: '江戸時代の絵がたくさん載っている', owner: '', note: '' },
+      { id: '34', category: '画集・写真集・図鑑など', title: '世界美術大全集１先史美術と中南米美術', description: '', owner: '', note: '' },
+      { id: '35', category: '画集・写真集・図鑑など', title: '世界美術大全集２エジプト美術', description: '', owner: '', note: '' },
+      { id: '36', category: '画集・写真集・図鑑など', title: '世界美術大全集３エーゲ海とギリシア・アルカイック', description: '', owner: '', note: '' },
+      { id: '37', category: '画集・写真集・図鑑など', title: '世界美術大全集４ギリシア・クラシックとヘレニズム', description: '', owner: '', note: '' },
+      { id: '38', category: '画集・写真集・図鑑など', title: '世界美術大全集５古代地中海とローマ', description: '', owner: '', note: '' },
+      { id: '39', category: '画集・写真集・図鑑など', title: '世界美術大全集６ビザンティン美術', description: '', owner: '', note: '' },
+      { id: '40', category: '画集・写真集・図鑑など', title: '世界美術大全集７西欧初期中世の美術', description: '', owner: '', note: '' },
+      { id: '41', category: '画集・写真集・図鑑など', title: '世界美術大全集８ロマネスク', description: '', owner: '', note: '' },
+      { id: '42', category: '画集・写真集・図鑑など', title: '世界美術大全集９ゴシック１', description: '', owner: '', note: '' },
+      { id: '43', category: '画集・写真集・図鑑など', title: '世界美術大全集１０ゴシック２', description: '', owner: '', note: '' },
+      { id: '44', category: '画集・写真集・図鑑など', title: '世界美術大全集１１イタリア・ルネサンス１', description: '', owner: '', note: '' },
+      { id: '45', category: '画集・写真集・図鑑など', title: '世界美術大全集１２イタリア・ルネサンス２', description: '', owner: '', note: '' },
+      { id: '46', category: '画集・写真集・図鑑など', title: '世界美術大全集１３イタリア・ルネサンス３', description: '', owner: '', note: '' },
+      { id: '47', category: '画集・写真集・図鑑など', title: '世界美術大全集１４北方ルネサンス', description: '', owner: '', note: '' },
+      { id: '48', category: '画集・写真集・図鑑など', title: '世界美術大全集１５マニエリスム', description: '', owner: '', note: '' },
+      { id: '49', category: '画集・写真集・図鑑など', title: '世界美術大全集１９新古典主義と革命期美術', description: '', owner: '', note: '' },
+      { id: '50', category: '画集・写真集・図鑑など', title: '世界美術大全集２６表現主義と社会派', description: '', owner: '', note: '' },
+      { id: '51', category: '画集・写真集・図鑑など', title: '世界美術大全集２７ダダとシュルレアリスム', description: '', owner: '', note: '' },
 
-      // 初期サンプルデータ（美術部にありそうな蔵書14冊）
-      const INITIAL_BOOKS = [
-        {
-          id: 'b-1',
-          title: 'ルーミス先生のやさしい人物画',
-          author: 'アンドリュー・ルーミス',
-          category: 'デッサン・技法',
-          year: '2010',
-          status: '保管中',
-          memo: '本棚A・上段（定番の人体デッサン入門書）'
-        },
-        {
-          id: 'b-2',
-          title: '美術解剖学アトラス',
-          author: 'サラ・シムブレット',
-          category: 'デッサン・技法',
-          year: '2003',
-          status: '貸出中',
-          memo: '本棚A・上段（3年・高橋へ貸出中）'
-        },
-        {
-          id: 'b-3',
-          title: 'パース！ マンガでわかる遠近法',
-          author: 'デヴィッド・チェルシー',
-          category: 'デッサン・技法',
-          year: '2012',
-          status: '保管中',
-          memo: '本棚A・中段（背景・一点〜三点透視図法）'
-        },
-        {
-          id: 'b-4',
-          title: '透明水彩で描く光と影のレッスン',
-          author: '永山裕子',
-          category: 'デッサン・技法',
-          year: '2016',
-          status: '保管中',
-          memo: '本棚A・中段（水彩画コンクール前の参考書）'
-        },
-        {
-          id: 'b-5',
-          title: '油彩画の技術 増補改訂版',
-          author: 'グザヴィエ・ド・ラングレ',
-          category: 'デッサン・技法',
-          year: '1999',
-          status: '保管中',
-          memo: '本棚A・下段（画材・基底材・媒剤の基礎知識）'
-        },
-        {
-          id: 'b-6',
-          title: 'モネ 睡蓮とジヴェルニーの庭',
-          author: '東京美術（編）',
-          category: '画集・作品集',
-          year: '2018',
-          status: '保管中',
-          memo: '本棚B・大型本コーナー（印象派の筆触研究）'
-        },
-        {
-          id: 'b-7',
-          title: 'フェルメール全作品集',
-          author: '小林頼子（監修）',
-          category: '画集・作品集',
-          year: '2014',
-          status: '貸出中',
-          memo: '本棚B・大型本コーナー（2年・鈴木へ貸出中）'
-        },
-        {
-          id: 'b-8',
-          title: 'アルフォンス・ミュシャ 装飾芸術の世界',
-          author: '千足伸行（監修）',
-          category: '画集・作品集',
-          year: '2017',
-          status: '保管中',
-          memo: '本棚B・中段（ポスター制作・線画デザインの参考）'
-        },
-        {
-          id: 'b-9',
-          title: '色の事典 色彩の基礎・配色・使い方',
-          author: '澤田康広',
-          category: '色彩・デザイン',
-          year: '2015',
-          status: '保管中',
-          memo: '本棚C・上段（配色アイデア・色相環）'
-        },
-        {
-          id: 'b-10',
-          title: '配色アイデア手帖 めくって見つける新しいデザインの本',
-          author: '桜井輝子',
-          category: '色彩・デザイン',
-          year: '2017',
-          status: '保管中',
-          memo: '本棚C・上段（文化祭ポスター・部誌表紙用）'
-        },
-        {
-          id: 'b-11',
-          title: 'タイポグラフィの基本ルール',
-          author: '大崎善治',
-          category: '色彩・デザイン',
-          year: '2011',
-          status: '保管中',
-          memo: '本棚C・中段（文字組み・ロゴ制作の資料）'
-        },
-        {
-          id: 'b-12',
-          title: '13歳からのアート思考',
-          author: '末永幸歩',
-          category: '美術史・評論',
-          year: '2020',
-          status: '保管中',
-          memo: '本棚C・下段（新入部員向けおすすめ図書）'
-        },
-        {
-          id: 'b-13',
-          title: '西洋美術史 増補新装版',
-          author: '高階秀爾（監修）',
-          category: '美術史・評論',
-          year: '2002',
-          status: '保管中',
-          memo: '本棚C・下段（ルネサンス〜現代美術の通史）'
-        },
-        {
-          id: 'b-14',
-          title: '画材と技法の百科事典',
-          author: '美術出版社（編）',
-          category: 'その他',
-          year: '2008',
-          status: '保管中',
-          memo: '準備室スチール棚（アクリル・日本画・版画材料）'
+      // 指南書
+      { id: '52', category: '指南書', title: 'やさしい人物画 人体構造から表現方法まで', description: '棒立ちの線画から動きのある習作までがまとまっている', owner: '', note: '' },
+      { id: '53', category: '指南書', title: 'アナトミア 描くための人体の構造', description: '骨格から丁寧に人体の描き方を解説している', owner: '', note: '' },
+      { id: '54', category: '指南書', title: 'THE ART OF ANIMAL DRAWING', description: '馬、トラ、カンガルーなどの描き方を解説している', owner: '', note: '' },
+      { id: '55', category: '指南書', title: '絵画に挑戦！ DO ART 1(創刊号)', description: 'ビューインググリッドの方法など、超初心者向け', owner: '', note: '' },
+      { id: '56', category: '指南書', title: '高校美術１（平成１４年）', description: '', owner: '', note: '' },
+      { id: '57', category: '指南書', title: 'デジタルアーティストが知っておくべきアートの原則', description: '奥行など視点の解説、色使いなど（ダークな絵柄の絵も見れる）', owner: '', note: '' },
+      { id: '58', category: '指南書', title: '油彩の混色テクニック', description: '色に対する著者の考え方がまとまっている本', owner: '', note: '' },
+      { id: '59', category: '指南書', title: '油絵 人物を描く', description: '筆遣い、キャンバスの組み立てから描き方まで幅広く網羅', owner: '', note: '' },
+      { id: '60', category: '指南書', title: '建築術 企画のまとめ方', description: '建物を建てる計画の立て方 みたいな？', owner: '', note: '' },
+      { id: '61', category: '指南書', title: '油絵技法 質感を出す', description: '様々なものの質感を表現するための技法がまとまっている本', owner: '', note: '' },
+      { id: '62', category: '指南書', title: '淡彩スケッチ入門', description: '水彩のスケッチの方法がまとまっている本', owner: '', note: '' },
+      { id: '63', category: '指南書', title: 'デザイナーのための鉛筆デッサン', description: '鉛筆デッサンについて力強く解説している（石膏像など）', owner: '', note: '' },
+      { id: '64', category: '指南書', title: 'カメラシリーズX 作品と撮影テクニック 絞りの基本攻略', description: '', owner: '', note: '' },
+      { id: '65', category: '指南書', title: '手作りの革ひもアクセサリー', description: 'バンドやストラップなど、おしゃれな紐を作るのに役立つ', owner: '', note: '' },
+      { id: '66', category: '指南書', title: '折り紙読本Ⅱ', description: 'クジャクや子猫など、多種多様にして難解な折り紙の方法がある', owner: '', note: '' },
+      { id: '67', category: '指南書', title: '美術の表現と鑑賞', description: '中学生向けの資料集？', owner: '', note: '' },
+      { id: '68', category: '指南書', title: 'コピックで描こう！ カラーイラスト上達メイキング', description: '帯より「アナログの本気！コピックのテクニックガイド！」', owner: '', note: '' },
+      { id: '69', category: '指南書', title: '作る！超リアルなジオラマ', description: 'ジオラマのイラストに、素材の詳しい解説が描いてある本', owner: '', note: '' },
+      { id: '70', category: '指南書', title: '光と色のチュートリアル デジタル塗りの極意', description: 'マンガで分かりやすく解説 ソフトはフォトショップ', owner: '', note: '' },
+      { id: '71', category: '指南書', title: '漫画の描き方 カラー編・設定編', description: '漫画の作り方を漫画で解説している', owner: '', note: '' },
+      { id: '72', category: '指南書', title: '油絵入門 基本から始めよう', description: '書き込まない感じの画風 段階にわけて解説している', owner: '', note: '' },
+      { id: '73', category: '指南書', title: '始めてでも楽しくできる デッサンの基本', description: '明暗から立体感の出し方、形のとりかたまで優しく解説している', owner: '', note: '' },
+      { id: '74', category: '指南書', title: '図解 OpenGLによる３次元CGアニメーション', description: '平成２６年発行 まだ使える可能性あり', owner: '', note: '' },
+      { id: '75', category: '指南書', title: '服のシワの描き方 マスターブック', description: '若者の服から和服、制服、看護婦などのポージングが載っている', owner: '', note: '' },
+
+      // 物語など
+      { id: '76', category: '物語など', title: '宮崎駿の空想ノート', description: '宮崎駿の絵とマンガが載っている（軍隊要素多め）', owner: '', note: '' },
+      { id: '77', category: '物語など', title: '千と千尋の神隠し（の冊子？）', description: '制作インタビューの他、三鷹の森美術館のオープン広告が載っている', owner: '', note: '' },
+      { id: '78', category: '物語など', title: 'グラフィック版 南総里見八犬伝', description: 'フルカラー。古典の王道。', owner: '', note: '' },
+      { id: '79', category: '物語など', title: '聖なる森の物語', description: '鉛筆画の絵本 ちょっとエッセイぽい', owner: '', note: '' },
+      { id: '80', category: '物語など', title: '風になる', description: '鉛筆と水彩画の本 短歌が載っている', owner: '', note: '' },
+      { id: '81', category: '物語など', title: '宝石の国 １巻', description: '漫画', owner: '', note: '' },
+      { id: '82', category: '物語など', title: '宝石の国 １巻～１３巻', description: '漫画', owner: '', note: '' },
+      { id: '83', category: '物語など', title: '僕だけがいない街 １巻～８巻', description: '漫画', owner: 'XX', note: '' },
+      { id: '84', category: '物語など', title: '忘却バッテリー １巻', description: '漫画', owner: '', note: '' },
+      { id: '85', category: '物語など', title: 'お隣の天使様にいつの間にか駄目人間にされていた件 第１巻', description: '漫画', owner: '', note: '' },
+      { id: '86', category: '物語など', title: 'もしも徳川家康が総理大臣になったらー絶倒のアルゴナウタイー 第１巻', description: '漫画', owner: '', note: '' },
+      { id: '87', category: '物語など', title: 'デッドプールーSAMURAIー 第１巻', description: '漫画', owner: '', note: '' },
+      { id: '88', category: '物語など', title: '臣女（おみおんな）', description: '小説', owner: '', note: '' },
+      { id: '89', category: '物語など', title: '屍人荘の殺人', description: '小説', owner: '', note: '' },
+      { id: '90', category: '物語など', title: '呪術廻戦モジュロ 第１～３巻', description: '漫画', owner: '', note: '' },
+      { id: '91', category: '物語など', title: '有害無害玩具', description: '漫画', owner: 'XX', note: '' },
+      { id: '92', category: '物語など', title: 'ライチ光クラブ', description: '漫画', owner: 'XX', note: '' },
+      { id: '93', category: '物語など', title: 'マクロスプラス Vol.1~4', description: 'ビデオテープ', owner: '', note: '' },
+      { id: '94', category: '物語など', title: '999号室 ROOM999 第１巻', description: '漫画', owner: '', note: '' },
+      { id: '95', category: '物語など', title: 'エリア５１ 第１～１５巻', description: '漫画', owner: '', note: '' },
+      { id: '96', category: '物語など', title: 'EVANGERION:1.11', description: 'ブルーレイディスク', owner: '', note: '' },
+      { id: '97', category: '物語など', title: 'EVANGERION:2.22', description: 'ブルーレイディスク', owner: '', note: '' },
+      { id: '98', category: '物語など', title: 'EVANGERION:3.33', description: 'ブルーレイディスク・サントラビジュアルブック', owner: '', note: '' },
+      { id: '99', category: '物語など', title: 'BLEACH 第１～７２巻', description: '漫画', owner: '', note: '' },
+      { id: '100', category: '物語など', title: 'スパイダーマン １～３', description: 'トビー・マグワイア版。ブルーレイディスク', owner: '', note: '' },
+      { id: '101', category: '物語など', title: 'アメイジング・スパイダーマン １，２', description: 'アンドリュー・ガーフィールド版。ブルーレイディスク', owner: '', note: '' },
+      { id: '102', category: '物語など', title: 'スパイダーマン ファー・フロム・ホーム', description: 'トム・ホランド版2作目。ブルーレイディスク', owner: '', note: '' },
+      { id: '103', category: '物語など', title: 'スパイダーマン ノー・ウェイ・ホーム', description: 'トム・ホランド版3作目。ブルーレイディスク', owner: '', note: '' },
+      { id: '104', category: '物語など', title: 'スパイダーマン：スパイダーバース', description: 'スパイダーバース1作目。ブルーレイディスク', owner: '', note: '' },
+      { id: '105', category: '物語など', title: 'アイアンマン３', description: 'ブルーレイディスク', owner: '', note: '' },
+      { id: '106', category: '物語など', title: 'レディ・プレイヤー・ワン', description: 'ブルーレイディスク', owner: '', note: '' },
+      { id: '107', category: '物語など', title: 'コンスタンティン', description: 'ブルーレイディスク', owner: '', note: '' },
+      { id: '108', category: '物語など', title: 'ジョン・ウィック', description: 'ブルーレイディスク。TSUTAYAのレンタル落ち', owner: '', note: '' },
+      { id: '109', category: '物語など', title: 'オーシャンズ11，12', description: 'DVDディスク。シリーズ１，２作目', owner: '', note: '' },
+      { id: '110', category: '物語など', title: 'シックス・センス', description: 'DVDディスク', owner: '', note: '' }
+    ];
+
+    let books = loadBooks();
+    let currentCategory = 'ALL';
+    let searchQuery = '';
+    let sortKey = '';
+    let sortAsc = true;
+
+    function loadBooks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
         }
-      ];
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+    }
 
-      // State
-      let books = [];
-      let activeCategory = 'all';
-      let searchQuery = '';
-      let sortState = { key: null, direction: 'asc' }; // key: 'index' | 'title' | 'author' | 'category' | 'year' | 'status' | 'memo'
-      let confirmCallback = null;
+    function saveBooks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
 
-      // DOM Elements
-      const tbody = document.getElementById('books-tbody');
-      const searchInput = document.getElementById('search-input');
-      const searchClearBtn = document.getElementById('search-clear');
-      const categoryTabs = document.getElementById('category-tabs');
-      const statTotalEl = document.getElementById('stat-total');
-      const statAvailableEl = document.getElementById('stat-available');
-      const statLoanedEl = document.getElementById('stat-loaned');
-      const filterSummaryEl = document.getElementById('filter-summary');
-
-      // Modals
-      const bookModal = document.getElementById('book-modal');
-      const bookForm = document.getElementById('book-form');
-      const modalTitleEl = document.getElementById('modal-title');
-      const bookIdInput = document.getElementById('book-id');
-      const bookTitleInput = document.getElementById('book-title');
-      const bookAuthorInput = document.getElementById('book-author');
-      const bookYearInput = document.getElementById('book-year');
-      const bookCategoryInput = document.getElementById('book-category');
-      const bookStatusInput = document.getElementById('book-status');
-      const bookMemoInput = document.getElementById('book-memo');
-
-      const confirmModal = document.getElementById('confirm-modal');
-      const confirmTitleEl = document.getElementById('confirm-title');
-      const confirmMessageEl = document.getElementById('confirm-message');
-      const confirmOkBtn = document.getElementById('confirm-ok-btn');
-
-      const csvFileInput = document.getElementById('csv-file-input');
-      const toastEl = document.getElementById('toast');
-      let toastTimer = null;
-
-      // Utility: Show Toast
-      function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.remove('show');
-        }, 2800);
+    function getCategoryBadge(cat) {
+      if (cat === '画集・写真集・図鑑など') {
+        return `<span class="badge badge-art">${escapeHtml(cat)}</span>`;
+      } else if (cat === '指南書') {
+        return `<span class="badge badge-guide">${escapeHtml(cat)}</span>`;
+      } else {
+        return `<span class="badge badge-story">${escapeHtml(cat)}</span>`;
       }
+    }
 
-      // Storage: Load & Save
-      function loadBooks() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed)) {
-              books = parsed;
-              return;
-            }
-          }
-        } catch (e) {
-          console.error('localStorage読み込みエラー:', e);
-        }
-        books = JSON.parse(JSON.stringify(INITIAL_BOOKS));
-        saveBooks();
-      }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-      function saveBooks() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-        } catch (e) {
-          console.error('localStorage保存エラー:', e);
-          showToast('保存に失敗しました（ブラウザの容量制限を確認してください）');
-        }
-      }
+    function updateCounts() {
+      document.getElementById('count-ALL').textContent = books.length;
+      document.getElementById('count-art').textContent = books.filter(b => b.category === '画集・写真集・図鑑など').length;
+      document.getElementById('count-guide').textContent = books.filter(b => b.category === '指南書').length;
+      document.getElementById('count-story').textContent = books.filter(b => b.category === '物語など').length;
+    }
 
-      // Category Badge CSS Class
-      function getCategoryClass(category) {
-        switch (category) {
-          case 'デッサン・技法': return 'cat-technique';
-          case '画集・作品集': return 'cat-artbook';
-          case '色彩・デザイン': return 'cat-color';
-          case '美術史・評論': return 'cat-history';
-          default: return 'cat-other';
-        }
-      }
+    function renderTable() {
+      updateCounts();
+      const tbody = document.getElementById('book-tbody');
+      const q = searchQuery.trim().toLowerCase();
 
-      // Normalize Category Name
-      function normalizeCategory(raw) {
-        const val = (raw || '').trim();
-        const valid = ['デッサン・技法', '画集・作品集', '色彩・デザイン', '美術史・評論', 'その他'];
-        if (valid.includes(val)) return val;
-        if (val.includes('デッサン') || val.includes('技法') || val.includes('解剖') || val.includes('パース')) return 'デッサン・技法';
-        if (val.includes('画集') || val.includes('作品')) return '画集・作品集';
-        if (val.includes('色彩') || val.includes('色') || val.includes('デザイン')) return '色彩・デザイン';
-        if (val.includes('史') || val.includes('評論') || val.includes('アート')) return '美術史・評論';
-        return 'その他';
-      }
-
-      // Normalize Status
-      function normalizeStatus(raw) {
-        const val = (raw || '').trim();
-        if (val.includes('貸出') || val.includes('貸し出し')) return '貸出中';
-        return '保管中';
-      }
-
-      // Render Stats
-      function updateStats() {
-        const total = books.length;
-        const loaned = books.filter(b => b.status === '貸出中').length;
-        const available = total - loaned;
-
-        statTotalEl.textContent = total;
-        statAvailableEl.textContent = available;
-        statLoanedEl.textContent = loaned;
-      }
-
-      // Filter & Sort Books
-      function getFilteredAndSortedBooks() {
-        const q = searchQuery.trim().toLowerCase();
-
-        // Attach original index for "No." column
-        let list = books.map((book, idx) => ({ ...book, _index: idx + 1 }));
-
-        if (activeCategory !== 'all') {
-          list = list.filter(b => b.category === activeCategory);
-        }
-
-        if (q) {
-          list = list.filter(b => {
-            const haystack = [
-              String(b._index),
-              b.title,
-              b.author,
-              b.category,
-              String(b.year || ''),
-              b.status,
-              b.memo
-            ].join(' ').toLowerCase();
-            return haystack.includes(q);
-          });
-        }
-
-        if (sortState.key) {
-          const { key, direction } = sortState;
-          const mult = direction === 'asc' ? 1 : -1;
-
-          list.sort((a, b) => {
-            if (key === 'index') {
-              return (a._index - b._index) * mult;
-            }
-            if (key === 'year') {
-              const ya = parseInt(a.year, 10);
-              const yb = parseInt(b.year, 10);
-              if (isNaN(ya) && isNaN(yb)) return 0;
-              if (isNaN(ya)) return 1;
-              if (isNaN(yb)) return -1;
-              return (ya - yb) * mult;
-            }
-            const sa = String(a[key] || '');
-            const sb = String(b[key] || '');
-            return sa.localeCompare(sb, 'ja', { numeric: true }) * mult;
-          });
-        }
-
-        return list;
-      }
-
-      // Update Table Header Sort Visuals
-      function updateSortHeaders() {
-        document.querySelectorAll('th.sortable').forEach(th => {
-          const key = th.dataset.sort;
-          const indicator = th.querySelector('.sort-indicator');
-          th.classList.remove('sort-asc', 'sort-desc');
-
-          if (sortState.key === key) {
-            th.classList.add(sortState.direction === 'asc' ? 'sort-asc' : 'sort-desc');
-            indicator.textContent = sortState.direction === 'asc' ? '▲' : '▼';
-          } else {
-            indicator.textContent = '▲▼';
-          }
-        });
-      }
-
-      // Render Table
-      function renderTable() {
-        updateStats();
-        updateSortHeaders();
-
-        const filtered = getFilteredAndSortedBooks();
-        tbody.innerHTML = '';
-
-        if (filtered.length === 0) {
-          const tr = document.createElement('tr');
-          const td = document.createElement('td');
-          td.colSpan = 8;
-          td.className = 'empty-state';
-
-          const p = document.createElement('p');
-          p.textContent = books.length === 0
-            ? 'まだ本が登録されていません。「＋ 本を追加」から登録してください。'
-            : '条件に一致する本が見つかりませんでした。';
-          td.appendChild(p);
-
-          if (books.length > 0) {
-            const clearBtn = document.createElement('button');
-            clearBtn.type = 'button';
-            clearBtn.className = 'btn btn-secondary';
-            clearBtn.textContent = '検索・絞り込みをリセット';
-            clearBtn.addEventListener('click', () => {
-              activeCategory = 'all';
-              searchQuery = '';
-              searchInput.value = '';
-              searchClearBtn.classList.remove('visible');
-              document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.category === 'all');
-              });
-              renderTable();
-            });
-            td.appendChild(clearBtn);
-          }
-
-          tr.appendChild(td);
-          tbody.appendChild(tr);
-        } else {
-          filtered.forEach(book => {
-            const tr = document.createElement('tr');
-
-            // 1. No.
-            const tdNo = document.createElement('td');
-            tdNo.className = 'col-no';
-            tdNo.textContent = book._index;
-            tr.appendChild(tdNo);
-
-            // 2. Title
-            const tdTitle = document.createElement('td');
-            tdTitle.className = 'col-title';
-            const titleSpan = document.createElement('span');
-            titleSpan.className = 'book-title-text';
-            titleSpan.innerHTML = `<svg class="book-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
-            const textNode = document.createElement('span');
-            textNode.textContent = book.title;
-            titleSpan.appendChild(textNode);
-            tdTitle.appendChild(titleSpan);
-            tr.appendChild(tdTitle);
-
-            // 3. Author
-            const tdAuthor = document.createElement('td');
-            tdAuthor.className = 'col-author';
-            tdAuthor.textContent = book.author || '—';
-            tr.appendChild(tdAuthor);
-
-            // 4. Category
-            const tdCat = document.createElement('td');
-            tdCat.className = 'col-category';
-            const catSpan = document.createElement('span');
-            catSpan.className = `cat-badge ${getCategoryClass(book.category)}`;
-            catSpan.textContent = book.category;
-            tdCat.appendChild(catSpan);
-            tr.appendChild(tdCat);
-
-            // 5. Year
-            const tdYear = document.createElement('td');
-            tdYear.className = 'col-year';
-            tdYear.textContent = book.year ? `${book.year}年` : '—';
-            tr.appendChild(tdYear);
-
-            // 6. Status (Click to toggle)
-            const tdStatus = document.createElement('td');
-            tdStatus.className = 'col-status';
-            const statusBtn = document.createElement('button');
-            statusBtn.type = 'button';
-            const isLoaned = book.status === '貸出中';
-            statusBtn.className = `status-btn ${isLoaned ? 'status-loaned' : 'status-available'}`;
-            statusBtn.title = 'クリックして状態を切り替え';
-            statusBtn.innerHTML = `<span class="status-dot"></span><span>${isLoaned ? '貸出中' : '保管中'}</span>`;
-            statusBtn.addEventListener('click', () => toggleBookStatus(book.id));
-            tdStatus.appendChild(statusBtn);
-            tr.appendChild(tdStatus);
-
-            // 7. Memo
-            const tdMemo = document.createElement('td');
-            tdMemo.className = 'col-memo';
-            tdMemo.textContent = book.memo || '';
-            tr.appendChild(tdMemo);
-
-            // 8. Actions
-            const tdActions = document.createElement('td');
-            tdActions.className = 'col-actions';
-            const actionsDiv = document.createElement('div');
-            actionsDiv.className = 'row-actions';
-
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'icon-action-btn';
-            editBtn.textContent = '編集';
-            editBtn.addEventListener('click', () => openEditModal(book.id));
-
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'icon-action-btn delete';
-            delBtn.textContent = '削除';
-            delBtn.addEventListener('click', () => confirmDeleteBook(book.id));
-
-            actionsDiv.appendChild(editBtn);
-            actionsDiv.appendChild(delBtn);
-            tdActions.appendChild(actionsDiv);
-            tr.appendChild(tdActions);
-
-            tbody.appendChild(tr);
-          });
-        }
-
-        filterSummaryEl.textContent = `全 ${books.length} 冊中 ${filtered.length} 冊を表示中（状態のバッジをクリックすると保管中／貸出中を切り替えられます）`;
-      }
-
-      // Toggle Status One-Click
-      function toggleBookStatus(id) {
-        const target = books.find(b => b.id === id);
-        if (!target) return;
-        target.status = target.status === '貸出中' ? '保管中' : '貸出中';
-        saveBooks();
-        renderTable();
-        showToast(`「${target.title}」を【${target.status}】に変更しました`);
-      }
-
-      // Modal Helpers: Add / Edit
-      function openAddModal() {
-        modalTitleEl.textContent = '新しい本を追加';
-        bookIdInput.value = '';
-        bookTitleInput.value = '';
-        bookAuthorInput.value = '';
-        bookYearInput.value = '';
-        bookCategoryInput.value = activeCategory !== 'all' ? activeCategory : 'デッサン・技法';
-        bookStatusInput.value = '保管中';
-        bookMemoInput.value = '';
-        bookModal.classList.add('open');
-        setTimeout(() => bookTitleInput.focus(), 50);
-      }
-
-      function openEditModal(id) {
-        const target = books.find(b => b.id === id);
-        if (!target) return;
-        modalTitleEl.textContent = '蔵書情報を編集';
-        bookIdInput.value = target.id;
-        bookTitleInput.value = target.title;
-        bookAuthorInput.value = target.author || '';
-        bookYearInput.value = target.year || '';
-        bookCategoryInput.value = target.category || 'その他';
-        bookStatusInput.value = target.status || '保管中';
-        bookMemoInput.value = target.memo || '';
-        bookModal.classList.add('open');
-        setTimeout(() => bookTitleInput.focus(), 50);
-      }
-
-      function closeBookModal() {
-        bookModal.classList.remove('open');
-      }
-
-      // Modal Helpers: Confirm Dialog
-      function openConfirmModal({ title, message, okText = '実行する', okClass = 'btn-danger', onConfirm }) {
-        confirmTitleEl.textContent = title;
-        confirmMessageEl.textContent = message;
-        confirmOkBtn.textContent = okText;
-        confirmOkBtn.className = `btn ${okClass}`;
-        confirmCallback = onConfirm;
-        confirmModal.classList.add('open');
-      }
-
-      function closeConfirmModal() {
-        confirmModal.classList.remove('open');
-        confirmCallback = null;
-      }
-
-      function confirmDeleteBook(id) {
-        const target = books.find(b => b.id === id);
-        if (!target) return;
-        openConfirmModal({
-          title: '蔵書の削除',
-          message: `「${target.title}」を一覧から削除してもよろしいですか？`,
-          okText: '削除する',
-          okClass: 'btn-danger',
-          onConfirm: () => {
-            books = books.filter(b => b.id !== id);
-            saveBooks();
-            renderTable();
-            showToast(`「${target.title}」を削除しました`);
-          }
-        });
-      }
-
-      // CSV Parser (RFC 4180 compliant)
-      function parseCSVText(text) {
-        const rows = [];
-        let row = [];
-        let cur = '';
-        let inQuotes = false;
-
-        // Strip UTF-8 BOM if present
-        const cleanText = text.replace(/^\uFEFF/, '');
-
-        for (let i = 0; i < cleanText.length; i++) {
-          const ch = cleanText[i];
-          const next = cleanText[i + 1];
-
-          if (inQuotes) {
-            if (ch === '"' && next === '"') {
-              cur += '"';
-              i++;
-            } else if (ch === '"') {
-              inQuotes = false;
-            } else {
-              cur += ch;
-            }
-          } else {
-            if (ch === '"') {
-              inQuotes = true;
-            } else if (ch === ',') {
-              row.push(cur);
-              cur = '';
-            } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
-              row.push(cur);
-              rows.push(row);
-              row = [];
-              cur = '';
-              if (ch === '\r') i++;
-            } else if (ch === '\r') {
-              row.push(cur);
-              rows.push(row);
-              row = [];
-              cur = '';
-            } else {
-              cur += ch;
-            }
-          }
-        }
-        if (cur.length > 0 || row.length > 0) {
-          row.push(cur);
-          rows.push(row);
-        }
-
-        return rows.filter(r => r.some(cell => cell.trim() !== ''));
-      }
-
-      // Read File with UTF-8 / Shift-JIS Auto Detection
-      function readCSVFileAutoEncoding(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = function (e) {
-            try {
-              const buffer = e.target.result;
-              const bytes = new Uint8Array(buffer);
-
-              // Try strict UTF-8 first
-              let text = '';
-              try {
-                const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
-                text = utf8Decoder.decode(bytes);
-              } catch (_) {
-                // Fallback to Shift-JIS (Windows Excel CSV)
-                const sjisDecoder = new TextDecoder('shift-jis');
-                text = sjisDecoder.decode(bytes);
-              }
-              resolve(text);
-            } catch (err) {
-              reject(err);
-            }
-          };
-          reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
-          reader.readAsArrayBuffer(file);
-        });
-      }
-
-      // Map Parsed CSV Rows to Book Objects
-      function convertRowsToBooks(rows) {
-        if (rows.length === 0) return [];
-
-        const firstRow = rows[0].map(c => c.trim());
-        const headerKeywords = ['タイトル', '書籍', '書名', 'title', '著者', 'author', 'カテゴリ', '分類'];
-        const hasHeader = firstRow.some(cell =>
-          headerKeywords.some(kw => cell.toLowerCase().includes(kw))
+      let filtered = books.filter(b => {
+        const matchCat = currentCategory === 'ALL' || b.category === currentCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        return (
+          (b.title || '').toLowerCase().includes(q) ||
+          (b.description || '').toLowerCase().includes(q) ||
+          (b.owner || '').toLowerCase().includes(q) ||
+          (b.note || '').toLowerCase().includes(q)
         );
+      });
 
-        let colMap = {
-          title: 0,
-          author: 1,
-          category: 2,
-          year: 3,
-          status: 4,
-          memo: 5
-        };
-
-        let startIndex = 0;
-
-        if (hasHeader) {
-          startIndex = 1;
-          colMap = { title: -1, author: -1, category: -1, year: -1, status: -1, memo: -1 };
-          firstRow.forEach((col, idx) => {
-            const c = col.toLowerCase();
-            if (colMap.title === -1 && (c.includes('タイトル') || c.includes('書名') || c.includes('書籍') || c.includes('title'))) {
-              colMap.title = idx;
-            } else if (colMap.author === -1 && (c.includes('著者') || c.includes('作者') || c.includes('監修') || c.includes('author'))) {
-              colMap.author = idx;
-            } else if (colMap.category === -1 && (c.includes('カテゴリ') || c.includes('分類') || c.includes('ジャンル') || c.includes('category'))) {
-              colMap.category = idx;
-            } else if (colMap.year === -1 && (c.includes('年') || c.includes('year'))) {
-              colMap.year = idx;
-            } else if (colMap.status === -1 && (c.includes('状態') || c.includes('貸出') || c.includes('ステータス') || c.includes('status'))) {
-              colMap.status = idx;
-            } else if (colMap.memo === -1 && (c.includes('メモ') || c.includes('備考') || c.includes('場所') || c.includes('memo'))) {
-              colMap.memo = idx;
-            }
-          });
-          // Fallback if title column wasn't explicitly matched
-          if (colMap.title === -1) {
-            colMap.title = firstRow[0].toLowerCase().includes('no') && firstRow.length > 1 ? 1 : 0;
-          }
-        }
-
-        const imported = [];
-        for (let i = startIndex; i < rows.length; i++) {
-          const r = rows[i];
-          const title = (r[colMap.title] || '').trim();
-          if (!title) continue;
-
-          const rawYear = colMap.year >= 0 ? (r[colMap.year] || '').trim().replace(/年$/, '') : '';
-
-          imported.push({
-            id: `b-${Date.now()}-${i}`,
-            title: title,
-            author: colMap.author >= 0 ? (r[colMap.author] || '').trim() : '',
-            category: colMap.category >= 0 ? normalizeCategory(r[colMap.category]) : 'その他',
-            year: rawYear,
-            status: colMap.status >= 0 ? normalizeStatus(r[colMap.status]) : '保管中',
-            memo: colMap.memo >= 0 ? (r[colMap.memo] || '').trim() : ''
-          });
-        }
-
-        return imported;
+      if (sortKey) {
+        filtered.sort((a, b) => {
+          const va = (a[sortKey] || '').toString();
+          const vb = (b[sortKey] || '').toString();
+          return sortAsc ? va.localeCompare(vb, 'ja') : vb.localeCompare(va, 'ja');
+        });
       }
 
-      // Export CSV (UTF-8 with BOM for Excel compatibility)
-      function exportCSV() {
-        const headers = ['タイトル', '著者・監修', 'カテゴリ', '出版年', '状態', 'メモ・保管場所'];
-        const escapeCell = (val) => {
-          const str = String(val == null ? '' : val);
-          if (/[",\r\n]/.test(str)) {
-            return `"${str.replace(/"/g, '""')}"`;
-          }
-          return str;
-        };
-
-        const lines = [headers.join(',')];
-        books.forEach(b => {
-          lines.push([
-            escapeCell(b.title),
-            escapeCell(b.author),
-            escapeCell(b.category),
-            escapeCell(b.year),
-            escapeCell(b.status),
-            escapeCell(b.memo)
-          ].join(','));
-        });
-
-        const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
-        const blob = new Blob([bom, lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `美術部_蔵書リスト_${yyyy}${mm}${dd}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
-        showToast(`CSVファイル（${books.length}冊）をダウンロードしました`);
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">該当する書籍・資料が見つかりませんでした。</td></tr>`;
+        return;
       }
 
-      // Event Listeners
-      categoryTabs.addEventListener('click', (e) => {
-        const btn = e.target.closest('.tab-btn');
-        if (!btn) return;
-        activeCategory = btn.dataset.category;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderTable();
-      });
+      tbody.innerHTML = filtered.map(b => `
+        <tr>
+          <td>${getCategoryBadge(b.category)}</td>
+          <td class="col-title">${escapeHtml(b.title)}</td>
+          <td class="col-desc">${escapeHtml(b.description)}</td>
+          <td class="col-owner">${escapeHtml(b.owner)}</td>
+          <td class="col-note">${escapeHtml(b.note)}</td>
+          <td class="col-actions">
+            <button class="btn btn-sm" onclick="openEditModal('${b.id}')">編集</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteBook('${b.id}')">削除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
 
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
-        renderTable();
-      });
+    // タブ切り替え
+    document.getElementById('category-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCategory = btn.dataset.cat;
+      renderTable();
+    });
 
-      searchClearBtn.addEventListener('click', () => {
-        searchQuery = '';
-        searchInput.value = '';
-        searchClearBtn.classList.remove('visible');
-        searchInput.focus();
-        renderTable();
-      });
+    // 検索
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderTable();
+    });
 
-      // Column Sorting
-      document.querySelectorAll('th.sortable').forEach(th => {
-        th.addEventListener('click', () => {
-          const key = th.dataset.sort;
-          if (sortState.key === key) {
-            if (sortState.direction === 'asc') {
-              sortState.direction = 'desc';
-            } else {
-              // 3rd click resets sort to default order
-              sortState.key = null;
-              sortState.direction = 'asc';
-            }
-          } else {
-            sortState.key = key;
-            sortState.direction = 'asc';
-          }
-          renderTable();
-        });
-      });
-
-      // Add / Edit Modal Events
-      document.getElementById('btn-add-book').addEventListener('click', openAddModal);
-      document.getElementById('modal-close-btn').addEventListener('click', closeBookModal);
-      document.getElementById('modal-cancel-btn').addEventListener('click', closeBookModal);
-
-      bookModal.addEventListener('click', (e) => {
-        if (e.target === bookModal) closeBookModal();
-      });
-
-      bookForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = bookTitleInput.value.trim();
-        if (!title) return;
-
-        const id = bookIdInput.value;
-        const bookData = {
-          title,
-          author: bookAuthorInput.value.trim(),
-          category: bookCategoryInput.value,
-          year: bookYearInput.value.trim(),
-          status: bookStatusInput.value,
-          memo: bookMemoInput.value.trim()
-        };
-
-        if (id) {
-          const idx = books.findIndex(b => b.id === id);
-          if (idx !== -1) {
-            books[idx] = { ...books[idx], ...bookData };
-            showToast(`「${title}」を更新しました`);
-          }
+    // ソート
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) {
+          sortAsc = !sortAsc;
         } else {
-          books.push({
-            id: `b-${Date.now()}`,
-            ...bookData
-          });
-          showToast(`「${title}」を追加しました`);
+          sortKey = key;
+          sortAsc = true;
         }
+        renderTable();
+      });
+    });
 
+    // モーダル制御
+    const backdrop = document.getElementById('modal-backdrop');
+    const form = document.getElementById('book-form');
+
+    document.getElementById('btn-add').addEventListener('click', () => {
+      document.getElementById('modal-title').textContent = '本を追加';
+      document.getElementById('book-id').value = '';
+      document.getElementById('book-category').value = currentCategory === 'ALL' ? '画集・写真集・図鑑など' : currentCategory;
+      document.getElementById('book-title').value = '';
+      document.getElementById('book-desc').value = '';
+      document.getElementById('book-owner').value = '';
+      document.getElementById('book-note').value = '';
+      backdrop.classList.add('open');
+    });
+
+    window.openEditModal = function(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      document.getElementById('modal-title').textContent = '本を編集';
+      document.getElementById('book-id').value = book.id;
+      document.getElementById('book-category').value = book.category;
+      document.getElementById('book-title').value = book.title;
+      document.getElementById('book-desc').value = book.description;
+      document.getElementById('book-owner').value = book.owner;
+      document.getElementById('book-note').value = book.note;
+      backdrop.classList.add('open');
+    };
+
+    window.deleteBook = function(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      if (confirm(`「${book.title}」を削除しますか？`)) {
+        books = books.filter(b => b.id !== id);
         saveBooks();
         renderTable();
-        closeBookModal();
-      });
+      }
+    };
 
-      // Confirm Modal Events
-      document.getElementById('confirm-close-btn').addEventListener('click', closeConfirmModal);
-      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
-      confirmModal.addEventListener('click', (e) => {
-        if (e.target === confirmModal) closeConfirmModal();
-      });
-      confirmOkBtn.addEventListener('click', () => {
-        if (typeof confirmCallback === 'function') {
-          confirmCallback();
-        }
-        closeConfirmModal();
-      });
+    document.getElementById('btn-cancel').addEventListener('click', () => {
+      backdrop.classList.remove('open');
+    });
 
-      // Escape Key closes open modals
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (bookModal.classList.contains('open')) closeBookModal();
-          if (confirmModal.classList.contains('open')) closeConfirmModal();
-        }
-      });
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop) backdrop.classList.remove('open');
+    });
 
-      // CSV Import & Export
-      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('book-id').value;
+      const item = {
+        id: id || String(Date.now()),
+        category: document.getElementById('book-category').value,
+        title: document.getElementById('book-title').value.trim(),
+        description: document.getElementById('book-desc').value.trim(),
+        owner: document.getElementById('book-owner').value.trim(),
+        note: document.getElementById('book-note').value.trim()
+      };
 
-      document.getElementById('btn-import-csv').addEventListener('click', () => {
-        csvFileInput.value = '';
-        csvFileInput.click();
-      });
+      if (id) {
+        const idx = books.findIndex(b => b.id === id);
+        if (idx !== -1) books[idx] = item;
+      } else {
+        books.unshift(item);
+      }
 
-      csvFileInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-
-        try {
-          const text = await readCSVFileAutoEncoding(file);
-          const rows = parseCSVText(text);
-          const importedBooks = convertRowsToBooks(rows);
-
-          if (importedBooks.length === 0) {
-            showToast('読み込める書籍データが見つかりませんでした');
-            return;
-          }
-
-          openConfirmModal({
-            title: 'CSVデータの読み込み',
-            message: `「${file.name}」から ${importedBooks.length} 冊のデータを検出しました。現在のリストを置き換えますか？（※既存のデータを残したい場合は、先に「CSV書出」でバックアップしてください）`,
-            okText: `${importedBooks.length}冊を読み込む`,
-            okClass: 'btn-primary',
-            onConfirm: () => {
-              books = importedBooks;
-              activeCategory = 'all';
-              searchQuery = '';
-              searchInput.value = '';
-              searchClearBtn.classList.remove('visible');
-              document.querySelectorAll('.tab-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.category === 'all');
-              });
-              saveBooks();
-              renderTable();
-              showToast(`${importedBooks.length} 冊の蔵書データを読み込みました`);
-            }
-          });
-        } catch (err) {
-          console.error(err);
-          showToast('CSVファイルの解析中にエラーが発生しました');
-        }
-      });
-
-      // Reset to Initial Sample Data
-      document.getElementById('btn-reset-data').addEventListener('click', () => {
-        openConfirmModal({
-          title: '初期データへのリセット',
-          message: '現在の編集内容を破棄し、最初のサンプルデータ（14冊）に戻しますか？',
-          okText: '初期データに戻す',
-          okClass: 'btn-danger',
-          onConfirm: () => {
-            books = JSON.parse(JSON.stringify(INITIAL_BOOKS));
-            activeCategory = 'all';
-            searchQuery = '';
-            searchInput.value = '';
-            searchClearBtn.classList.remove('visible');
-            sortState = { key: null, direction: 'asc' };
-            document.querySelectorAll('.tab-btn').forEach(b => {
-              b.classList.toggle('active', b.dataset.category === 'all');
-            });
-            saveBooks();
-            renderTable();
-            showToast('初期サンプルデータに戻しました');
-          }
-        });
-      });
-
-      // Initialize App
-      loadBooks();
+      saveBooks();
+      backdrop.classList.remove('open');
       renderTable();
-    })();
+    });
+
+    // 初期状態に戻す
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (confirm('ブラウザに保存された変更を破棄して、初期の蔵書リストに戻しますか？')) {
+        books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+        saveBooks();
+        renderTable();
+      }
+    });
+
+    // CSV出力（Excel対応BOM付きUTF-8）
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const header = ['ジャンル', 'タイトル', '解説', '持ち主', 'コメント・備考欄'];
+      const rows = books.map(b => [b.category, b.title, b.description, b.owner, b.note]);
+      const csvContent = [header, ...rows]
+        .map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'art_club_books.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // CSV読込
+    document.getElementById('csv-import').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = ev.target.result;
+        const rows = parseCSV(text);
+        if (rows.length < 2) {
+          alert('有効なCSVデータが見つかりませんでした。');
+          return;
+        }
+        const imported = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r[1] && !r[0]) continue;
+          const cat = ['画集・写真集・図鑑など', '指南書', '物語など'].includes(r[0]) ? r[0] : '画集・写真集・図鑑など';
+          imported.push({
+            id: String(Date.now() + i),
+            category: cat,
+            title: r[1] || '',
+            description: r[2] || '',
+            owner: r[3] || '',
+            note: r[4] || ''
+          });
+        }
+        if (imported.length > 0 && confirm(`${imported.length}件のデータを読み込み、現在のリストを置き換えますか？`)) {
+          books = imported;
+          saveBooks();
+          renderTable();
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cur); cur = ''; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            row.push(cur); rows.push(row); row = []; cur = '';
+            if (ch === '\r') i++;
+          } else { cur += ch; }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+
+    renderTable();
   </script>
 </body>
 </html>
