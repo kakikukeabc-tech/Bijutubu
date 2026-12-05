@@ -555,14 +555,14 @@
       <span class="sync-status" id="github-sync-status">接続状態を確認しています…</span>
       <input id="github-token-input" type="password" autocomplete="off" placeholder="Fine-grained access token（各端末で設定）" aria-label="GitHubアクセストークン">
       <button type="button" class="btn btn-sm" id="btn-github-connect">接続・保存</button>
-      <button type="button" class="btn btn-sm" id="btn-github-sync">今すぐ同期</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-github-sync">GitHubへ保存</button>
       <button type="button" class="btn btn-sm" id="btn-github-pull">GitHubから読み込む</button>
       <button type="button" class="btn btn-sm" id="btn-github-disconnect">切断</button>
       <div class="sync-help">
-        初回のみ各端末でトークン設定が必要です。
+        GitHubとの通信は、接続・保存・読み込みボタンを押したときだけ行います。
         <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHubでトークンを作成</a>：
         対象リポジトリを Bijutubu のみにし、Contents を Read and write に設定してください。
-        トークンはこのブラウザのタブ内にのみ保存され、GitHubのコードには書き込みません。
+        トークンはこのブラウザのタブ内にのみ保存され、GitHubのコードには書き込みません。自動同期は行いません。
       </div>
     </section>
 
@@ -892,7 +892,7 @@
         backups.length = MAX_BACKUPS;
       }
       localStorage.setItem(BACKUP_KEY, JSON.stringify(backups));
-      scheduleGitHubSync();
+      markGitHubDirty();
 
       const indicator = document.getElementById('backup-status');
       if (indicator) {
@@ -914,7 +914,7 @@
     let githubRemoteFingerprint = null;
     let githubLocalDirty = false;
     let githubSyncBusy = false;
-    let githubSyncTimer = null;
+
 
     function setGitHubStatus(message) {
       const el = document.getElementById('github-sync-status');
@@ -974,15 +974,11 @@
       renderTable();
     }
 
-    function scheduleGitHubSync() {
+    function markGitHubDirty() {
       githubLocalDirty = true;
-      if (!githubToken) {
-        setGitHubStatus('この端末は未接続です。変更はブラウザ内に保存されています。');
-        return;
-      }
-      clearTimeout(githubSyncTimer);
-      setGitHubStatus('変更を検知しました。GitHubへ保存します…');
-      githubSyncTimer = setTimeout(() => syncGitHubData(), 900);
+      setGitHubStatus(githubToken
+        ? '端末内に未送信の変更があります。「GitHubへ保存」で共有できます。'
+        : '変更はこの端末に保存済みです。GitHubへ保存するには接続してください。');
     }
 
     async function syncGitHubData() {
@@ -993,12 +989,12 @@
         const remote = await getGitHubRemote();
         if (remote.exists) {
           const remoteFingerprint = JSON.stringify(remote.data);
-          if (githubFileSha && remote.sha !== githubFileSha && remoteFingerprint !== githubRemoteFingerprint) {
-            setGitHubStatus('競合を検知：別端末で更新されています。「GitHubから読み込む」で最新データを確認してください。');
+          if (!githubFileSha || githubRemoteFingerprint === null) {
+            setGitHubStatus('安全のため保存を中止しました。先に「GitHubから読み込む」を押して最新データを取得してください。');
             return;
           }
-          if (!githubFileSha && githubRemoteFingerprint && remoteFingerprint !== githubRemoteFingerprint) {
-            setGitHubStatus('競合を検知：別端末で更新されています。「GitHubから読み込む」で最新データを確認してください。');
+          if (remote.sha !== githubFileSha && remoteFingerprint !== githubRemoteFingerprint) {
+            setGitHubStatus('保存競合：別端末で先に更新されています。「GitHubから読み込む」で最新データを確認してください。');
             return;
           }
         } else if (githubRemoteFingerprint !== null) {
@@ -1044,12 +1040,7 @@
         if (!remote.exists) {
           githubFileSha = null;
           githubRemoteFingerprint = null;
-          if (githubToken) {
-            if (!githubLocalDirty) githubLocalDirty = true;
-            await syncGitHubData();
-          } else {
-            setGitHubStatus('GitHub上に共有データはまだありません。まず現在の端末で接続・保存してください。');
-          }
+          setGitHubStatus('GitHub上に共有データはまだありません。「GitHubへ保存」で初回データを作成できます。');
           return;
         }
         const fingerprint = JSON.stringify(remote.data);
@@ -1068,7 +1059,7 @@
           setGitHubStatus('✓ 最新データを取得：' + formatDateTime(new Date()));
         } else if (githubToken && remote.sha) {
           githubFileSha = remote.sha;
-          setGitHubStatus('✓ GitHubと同期中（5秒ごとに確認）');
+          setGitHubStatus('✓ GitHubの共有データを確認済み');
         } else {
           setGitHubStatus('✓ 公開データを確認済み（書き込みにはトークン設定が必要）');
         }
@@ -1099,9 +1090,7 @@
         githubToken = token;
         sessionStorage.setItem(GH_TOKEN_KEY, token);
         if (input) input.value = '';
-        setGitHubStatus('GitHub接続確認済み。共有データを確認しています…');
-        await refreshGitHubData(false);
-        startGitHubPolling();
+        setGitHubStatus('✓ GitHub接続済み。読み込み・保存はボタンを押したときだけ行います。');
       } catch (error) {
         githubToken = '';
         sessionStorage.removeItem(GH_TOKEN_KEY);
@@ -1109,15 +1098,9 @@
       }
     }
 
-    function startGitHubPolling() {
-      if (window.githubPollInterval) clearInterval(window.githubPollInterval);
-      window.githubPollInterval = setInterval(() => refreshGitHubData(false), 5000);
-    }
-
     function disconnectGitHub() {
       sessionStorage.removeItem(GH_TOKEN_KEY);
       githubToken = '';
-      if (window.githubPollInterval) clearInterval(window.githubPollInterval);
       setGitHubStatus('切断しました。変更はこの端末のブラウザ内に保存されます。');
     }
 
@@ -1125,6 +1108,7 @@
     document.getElementById('btn-github-sync').addEventListener('click', () => {
       if (!githubToken) { setGitHubStatus('先にトークンを入力して接続してください。'); return; }
       if (!githubLocalDirty) githubLocalDirty = true;
+      if (!githubToken) { setGitHubStatus('先にトークンを入力して接続してください。'); return; }
       syncGitHubData();
     });
     document.getElementById('btn-github-pull').addEventListener('click', async () => {
@@ -1135,17 +1119,15 @@
     document.getElementById('btn-github-disconnect').addEventListener('click', () => {
       sessionStorage.removeItem(GH_TOKEN_KEY);
       githubToken = '';
-      if (window.githubPollInterval) clearInterval(window.githubPollInterval);
       setGitHubStatus('切断しました。変更はこの端末のブラウザ内に保存されます。');
     });
 
     async function initializeGitHubSync() {
-      await refreshGitHubData(false);
-      if (githubToken) startGitHubPolling();
-      else {
-        const input = document.getElementById('github-token-input');
-        if (input) input.placeholder = 'トークンを入力してこの端末を接続';
-      }
+      const input = document.getElementById('github-token-input');
+      if (input) input.placeholder = 'トークンを入力してこの端末を接続';
+      setGitHubStatus(githubToken
+        ? '✓ GitHub接続済み。読み込み・保存はボタン操作時のみです。'
+        : '未接続：変更はこの端末に保存されます。');
     }
 
     window.addEventListener('focus', () => refreshGitHubData(false));
