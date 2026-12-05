@@ -45,7 +45,7 @@
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 32px 24px 64px;
     }
@@ -54,13 +54,32 @@
       margin-bottom: 20px;
     }
 
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
     h1 {
       font-size: 26px;
       font-weight: 700;
-      margin: 0 0 6px;
-      display: flex;
+      margin: 0;
+    }
+
+    .backup-indicator {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--status-avail-text);
+      background: var(--status-avail-bg);
+      border: 1px solid var(--status-avail-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
     }
 
     .subtitle {
@@ -100,13 +119,6 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 16px;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
     }
 
     .tabs {
@@ -170,7 +182,7 @@
     }
 
     .search-input {
-      width: 220px;
+      width: 210px;
     }
 
     .search-input:focus,
@@ -217,6 +229,16 @@
 
     .btn-danger:hover {
       background: #fee2e2;
+    }
+
+    .btn-restore {
+      color: var(--status-avail-text);
+      border-color: var(--status-avail-border);
+      background: var(--status-avail-bg);
+    }
+
+    .btn-restore:hover {
+      background: #dcfce7;
     }
 
     .table-wrap {
@@ -296,7 +318,6 @@
       color: var(--cat-story-text);
     }
 
-    /* 貸出ステータスボタン */
     .status-btn {
       display: inline-flex;
       align-items: center;
@@ -335,22 +356,29 @@
       display: block;
       font-size: 11px;
       color: var(--status-lent-text);
-      margin-top: 3px;
-      font-weight: 500;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .lent-date-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .col-status {
-      min-width: 125px;
+      min-width: 145px;
       white-space: nowrap;
     }
 
     .col-title {
       font-weight: 600;
-      min-width: 210px;
+      min-width: 200px;
     }
 
     .col-desc {
-      min-width: 220px;
+      min-width: 210px;
       color: #4a4842;
     }
 
@@ -360,7 +388,7 @@
     }
 
     .col-note {
-      min-width: 170px;
+      min-width: 160px;
       color: var(--text-muted);
       font-size: 13px;
     }
@@ -368,7 +396,7 @@
     .col-actions {
       white-space: nowrap;
       text-align: right;
-      width: 100px;
+      width: 110px;
     }
 
     .empty-state {
@@ -399,7 +427,9 @@
       border-radius: 8px;
       box-shadow: var(--shadow);
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
       padding: 24px;
     }
 
@@ -452,31 +482,72 @@
       gap: 8px;
       margin-top: 20px;
     }
+
+    /* バックアップ履歴リスト */
+    .backup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .backup-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-sub);
+      font-size: 13px;
+    }
+
+    .backup-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .backup-item-time {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .backup-item-reason {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>美術サークル 蔵書・資料データベース</h1>
+      <div class="header-top">
+        <h1>美術サークル 蔵書・資料データベース</h1>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="backup-indicator" id="backup-status">● 自動バックアップ待機中</span>
+          <button class="btn btn-sm" id="btn-backups" title="過去の自動バックアップから復元">バックアップ履歴</button>
+        </div>
+      </div>
       <p class="subtitle">美術サークルに置いてある書籍・画集・映像資料の一覧と貸出管理ページです。</p>
       <div class="rule-box">
         <div class="rule-box-title">利用・貸出ルール</div>
         <ul>
-          <li><strong>借りるとき・返すとき：</strong> 各行の「保管中」ボタンを押すと<strong>借りる人の名前入力画面</strong>が開きます。返却時は「貸出中」ボタンを押すと返却処理ができます。</li>
-          <li><strong>持ち出し条件：</strong> 持ち主が記載されている本は、コメント・備考欄の条件（例：「持ち出し厳禁」「3日以内なら持ち出し可」など）を確認してください。</li>
-          <li><strong>データ保存：</strong> 貸出状況や追加・編集はこのブラウザに自動保存されます。バックアップや共有時は「CSV出力」をご利用ください。</li>
+          <li><strong>借りるとき・返すとき：</strong> 各行の「保管中」ボタンを押すと<strong>借りる人の名前入力画面</strong>が開き、貸出日時が自動記録されます。返却時は「貸出中」ボタンを押してください。</li>
+          <li><strong>除去とゴミ箱：</strong> 「除去」を押した本は完全消去されず<strong>「ゴミ箱」タブ</strong>に履歴として残ります。いつでも元の場所へ復元できます。</li>
+          <li><strong>自動バックアップとCSV：</strong> データに変更があるたびに自動バックアップが保存されます。手元にファイル保存したい場合は「CSVダウンロード」を押してください。</li>
         </ul>
       </div>
     </header>
 
     <div class="toolbar">
-      <div class="filter-group">
-        <div class="tabs" id="category-tabs">
-          <button class="tab-btn active" data-cat="ALL">すべて <span class="tab-count" id="count-ALL">0</span></button>
-          <button class="tab-btn" data-cat="画集・写真集・図鑑など">画集・写真集・図鑑など <span class="tab-count" id="count-art">0</span></button>
-          <button class="tab-btn" data-cat="指南書">指南書 <span class="tab-count" id="count-guide">0</span></button>
-          <button class="tab-btn" data-cat="物語など">物語など <span class="tab-count" id="count-story">0</span></button>
-        </div>
+      <div class="tabs" id="category-tabs">
+        <button class="tab-btn active" data-cat="ALL">すべて <span class="tab-count" id="count-ALL">0</span></button>
+        <button class="tab-btn" data-cat="画集・写真集・図鑑など">画集・写真集・図鑑など <span class="tab-count" id="count-art">0</span></button>
+        <button class="tab-btn" data-cat="指南書">指南書 <span class="tab-count" id="count-guide">0</span></button>
+        <button class="tab-btn" data-cat="物語など">物語など <span class="tab-count" id="count-story">0</span></button>
+        <button class="tab-btn" data-cat="TRASH">🗑 ゴミ箱 <span class="tab-count" id="count-TRASH">0</span></button>
       </div>
 
       <div class="actions">
@@ -487,7 +558,7 @@
         </select>
         <input type="text" id="search-input" class="search-input" placeholder="タイトル・解説・借主で検索..." />
         <button class="btn btn-primary" id="btn-add">＋ 本を追加</button>
-        <button class="btn" id="btn-export">CSV出力</button>
+        <button class="btn" id="btn-export">CSVダウンロード</button>
         <label class="btn" style="cursor:pointer;">
           CSV読込
           <input type="file" id="csv-import" accept=".csv" style="display:none;" />
@@ -498,17 +569,7 @@
 
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th data-sort="status">貸出状況 ↕</th>
-            <th data-sort="category">ジャンル ↕</th>
-            <th data-sort="title">タイトル ↕</th>
-            <th data-sort="description">解説 ↕</th>
-            <th data-sort="owner">持ち主 ↕</th>
-            <th data-sort="note">コメント・備考欄 ↕</th>
-            <th class="no-sort" style="text-align:right;">操作</th>
-          </tr>
-        </thead>
+        <thead id="table-head"></thead>
         <tbody id="book-tbody"></tbody>
       </table>
     </div>
@@ -524,6 +585,10 @@
         <div class="form-group">
           <label for="borrower-name">借りる人の名前 *</label>
           <input type="text" id="borrower-name" required placeholder="例：小野（1年）" />
+        </div>
+        <div class="form-group">
+          <label>貸出日時（自動記録）</label>
+          <input type="text" id="borrow-datetime-preview" readonly style="background: var(--bg-sub); color: var(--text-muted);" />
         </div>
         <div class="modal-footer">
           <button type="button" class="btn" id="btn-borrow-cancel">キャンセル</button>
@@ -570,9 +635,15 @@
             <option value="貸出中">貸出中</option>
           </select>
         </div>
-        <div class="form-group" id="edit-borrower-group" style="display:none;">
-          <label for="book-borrower">借りている人の名前 *</label>
-          <input type="text" id="book-borrower" placeholder="借りている人の名前を入力" />
+        <div id="edit-borrower-group" style="display:none;">
+          <div class="form-group">
+            <label for="book-borrower">借りている人の名前 *</label>
+            <input type="text" id="book-borrower" placeholder="借りている人の名前を入力" />
+          </div>
+          <div class="form-group">
+            <label for="book-lent-at">貸出日時</label>
+            <input type="text" id="book-lent-at" placeholder="例：2026/12/05 17:30" />
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn" id="btn-cancel">キャンセル</button>
@@ -582,134 +653,161 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'art_club_books_v3';
+  <!-- バックアップ履歴モーダル -->
+  <div class="modal-backdrop" id="backup-backdrop">
+    <div class="modal">
+      <h2>自動バックアップ履歴（最新20件）</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+        本の追加・編集・貸出・返却・除去を行うたびに自動でスナップショットが保存されます。
+      </p>
+      <div class="backup-list" id="backup-list"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btn-backup-close">閉じる</button>
+      </div>
+    </div>
+  </div>
 
-    // 初期蔵書データ（全110件・初期状態はすべて「保管中」）
+  <script>
+    const STORAGE_KEY = 'art_club_books_v4';
+    const TRASH_KEY = 'art_club_trash_v4';
+    const BACKUP_KEY = 'art_club_backups_v4';
+    const MAX_BACKUPS = 20;
+
+    // 初期蔵書データ（全110件）
     const DEFAULT_BOOKS = [
       // 画集・写真集・図鑑など
-      { id: '1', category: '画集・写真集・図鑑など', title: 'クレー 現代世界美術全集 愛蔵普及版 １３', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '2', category: '画集・写真集・図鑑など', title: 'エルンスト/ミロ 現代世界美術全集 愛蔵普及版 １８', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '3', category: '画集・写真集・図鑑など', title: 'ゴーギャン 現代世界美術全集 愛蔵普及版 ７', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '4', category: '画集・写真集・図鑑など', title: 'GNOMES Poortvliet/Huygen', description: 'ノームの生活が絵で解説されている本', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '5', category: '画集・写真集・図鑑など', title: '巨匠の世界 フェルメール', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '6', category: '画集・写真集・図鑑など', title: '巨匠の世界 マティス', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '7', category: '画集・写真集・図鑑など', title: '巨匠の世界 ロダン', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '8', category: '画集・写真集・図鑑など', title: 'FLORA 図鑑 植物の世界', description: 'ドアップで植物の写真が載せられている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '9', category: '画集・写真集・図鑑など', title: '写真集 富士山 季刊風景写真別冊', description: '四季折々の富士山の写真が載っている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '10', category: '画集・写真集・図鑑など', title: '増刊中央公論 印象派・光と影の画家たち', description: 'モネやルノワールなどの絵とその解説', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '11', category: '画集・写真集・図鑑など', title: '大原美術館Ⅰ海外の絵画と彫刻', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '12', category: '画集・写真集・図鑑など', title: '１９９７ 生活の絵本 No１３', description: '主婦向けの雑誌 キルトの記事が興味深い', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '13', category: '画集・写真集・図鑑など', title: '一枚の繪 特集 日本大風景傑作集', description: '読者の人気投票を実施したらしい', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '14', category: '画集・写真集・図鑑など', title: '故宮勝概新編 日本語版', description: '宋の時代など、古代中国の品の写真集', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '15', category: '画集・写真集・図鑑など', title: 'ルーヴル美術館 １７世紀ヨーロッパ絵画', description: '文章量多め。17世紀好きは必見', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '16', category: '画集・写真集・図鑑など', title: '週刊アートギャラリー(1999) ドガ', description: 'エドガー・ドガ（1834~1917）', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '17', category: '画集・写真集・図鑑など', title: '第９１回 2016年 道展', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '18', category: '画集・写真集・図鑑など', title: '目黒雅叙園コレクション 昭和初期の日本画名品展 美人と花鳥', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '19', category: '画集・写真集・図鑑など', title: 'ゾーヴァの箱舟', description: 'シュールな油絵の画集', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '20', category: '画集・写真集・図鑑など', title: '静物画にひそむ謎・語ー近代日本の静物画ー', description: 'いろんな静物画が見れる 解説文は難しい', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '21', category: '画集・写真集・図鑑など', title: '背景ビジュアル資料５ 洋館・洋風建築', description: '教会から監獄まで全６５０カット収録', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '22', category: '画集・写真集・図鑑など', title: '日本の美しい色と言葉 心に響く和のデザインがつくれる本', description: '日本語と色合いをリンクさせる感覚的な本', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '23', category: '画集・写真集・図鑑など', title: '大地', description: '日本国内から海外まで、自然風景の写真集', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '24', category: '画集・写真集・図鑑など', title: 'daVinci/Raffaello ダヴィンチ/ラファエロ', description: 'ダヴィンチとラファエロの作品と解説', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '25', category: '画集・写真集・図鑑など', title: 'SCARF展 たゆたう、ひらく 2026 作品集', description: 'スカーフ展の作品集 部員の作品もある', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '26', category: '画集・写真集・図鑑など', title: 'Chagall/Dufy シャガール/デュフィ', description: '作品と解説', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '27', category: '画集・写真集・図鑑など', title: 'クラシックカー大全', description: '車好きは読んだほうがいい', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '28', category: '画集・写真集・図鑑など', title: 'Journey to Nowhere', description: '加藤さんというＯＢが作った本 黎明期のAIが使われている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '29', category: '画集・写真集・図鑑など', title: 'ざんねんなクルマ事典', description: 'ざんねんなクルマの事例が載っています', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '30', category: '画集・写真集・図鑑など', title: 'ますます！ざんねんなクルマ事典', description: 'ざんねんなクルマの事例が載っています', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '31', category: '画集・写真集・図鑑など', title: '四苦抜きのすすめ', description: '嘘が書いてある', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '32', category: '画集・写真集・図鑑など', title: '江戸商売図絵', description: '江戸時代の絵がたくさん載っている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '33', category: '画集・写真集・図鑑など', title: '江戸庶民風俗図絵', description: '江戸時代の絵がたくさん載っている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '34', category: '画集・写真集・図鑑など', title: '世界美術大全集１先史美術と中南米美術', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '35', category: '画集・写真集・図鑑など', title: '世界美術大全集２エジプト美術', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '36', category: '画集・写真集・図鑑など', title: '世界美術大全集３エーゲ海とギリシア・アルカイック', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '37', category: '画集・写真集・図鑑など', title: '世界美術大全集４ギリシア・クラシックとヘレニズム', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '38', category: '画集・写真集・図鑑など', title: '世界美術大全集５古代地中海とローマ', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '39', category: '画集・写真集・図鑑など', title: '世界美術大全集６ビザンティン美術', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '40', category: '画集・写真集・図鑑など', title: '世界美術大全集７西欧初期中世の美術', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '41', category: '画集・写真集・図鑑など', title: '世界美術大全集８ロマネスク', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '42', category: '画集・写真集・図鑑など', title: '世界美術大全集９ゴシック１', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '43', category: '画集・写真集・図鑑など', title: '世界美術大全集１０ゴシック２', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '44', category: '画集・写真集・図鑑など', title: '世界美術大全集１１イタリア・ルネサンス１', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '45', category: '画集・写真集・図鑑など', title: '世界美術大全集１２イタリア・ルネサンス２', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '46', category: '画集・写真集・図鑑など', title: '世界美術大全集１３イタリア・ルネサンス３', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '47', category: '画集・写真集・図鑑など', title: '世界美術大全集１４北方ルネサンス', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '48', category: '画集・写真集・図鑑など', title: '世界美術大全集１５マニエリスム', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '49', category: '画集・写真集・図鑑など', title: '世界美術大全集１９新古典主義と革命期美術', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '50', category: '画集・写真集・図鑑など', title: '世界美術大全集２６表現主義と社会派', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '51', category: '画集・写真集・図鑑など', title: '世界美術大全集２７ダダとシュルレアリスム', description: '', owner: '', note: '', status: '保管中', borrower: '' },
+      { id: '1', category: '画集・写真集・図鑑など', title: 'クレー 現代世界美術全集 愛蔵普及版 １３', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '2', category: '画集・写真集・図鑑など', title: 'エルンスト/ミロ 現代世界美術全集 愛蔵普及版 １８', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '3', category: '画集・写真集・図鑑など', title: 'ゴーギャン 現代世界美術全集 愛蔵普及版 ７', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '4', category: '画集・写真集・図鑑など', title: 'GNOMES Poortvliet/Huygen', description: 'ノームの生活が絵で解説されている本', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '5', category: '画集・写真集・図鑑など', title: '巨匠の世界 フェルメール', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '6', category: '画集・写真集・図鑑など', title: '巨匠の世界 マティス', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '7', category: '画集・写真集・図鑑など', title: '巨匠の世界 ロダン', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '8', category: '画集・写真集・図鑑など', title: 'FLORA 図鑑 植物の世界', description: 'ドアップで植物の写真が載せられている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '9', category: '画集・写真集・図鑑など', title: '写真集 富士山 季刊風景写真別冊', description: '四季折々の富士山の写真が載っている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '10', category: '画集・写真集・図鑑など', title: '増刊中央公論 印象派・光と影の画家たち', description: 'モネやルノワールなどの絵とその解説', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '11', category: '画集・写真集・図鑑など', title: '大原美術館Ⅰ海外の絵画と彫刻', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '12', category: '画集・写真集・図鑑など', title: '１９９７ 生活の絵本 No１３', description: '主婦向けの雑誌 キルトの記事が興味深い', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '13', category: '画集・写真集・図鑑など', title: '一枚の繪 特集 日本大風景傑作集', description: '読者の人気投票を実施したらしい', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '14', category: '画集・写真集・図鑑など', title: '故宮勝概新編 日本語版', description: '宋の時代など、古代中国の品の写真集', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '15', category: '画集・写真集・図鑑など', title: 'ルーヴル美術館 １７世紀ヨーロッパ絵画', description: '文章量多め。17世紀好きは必見', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '16', category: '画集・写真集・図鑑など', title: '週刊アートギャラリー(1999) ドガ', description: 'エドガー・ドガ（1834~1917）', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '17', category: '画集・写真集・図鑑など', title: '第９１回 2016年 道展', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '18', category: '画集・写真集・図鑑など', title: '目黒雅叙園コレクション 昭和初期の日本画名品展 美人と花鳥', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '19', category: '画集・写真集・図鑑など', title: 'ゾーヴァの箱舟', description: 'シュールな油絵の画集', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '20', category: '画集・写真集・図鑑など', title: '静物画にひそむ謎・語ー近代日本の静物画ー', description: 'いろんな静物画が見れる 解説文は難しい', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '21', category: '画集・写真集・図鑑など', title: '背景ビジュアル資料５ 洋館・洋風建築', description: '教会から監獄まで全６５０カット収録', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '22', category: '画集・写真集・図鑑など', title: '日本の美しい色と言葉 心に響く和のデザインがつくれる本', description: '日本語と色合いをリンクさせる感覚的な本', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '23', category: '画集・写真集・図鑑など', title: '大地', description: '日本国内から海外まで、自然風景の写真集', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '24', category: '画集・写真集・図鑑など', title: 'daVinci/Raffaello ダヴィンチ/ラファエロ', description: 'ダヴィンチとラファエロの作品と解説', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '25', category: '画集・写真集・図鑑など', title: 'SCARF展 たゆたう、ひらく 2026 作品集', description: 'スカーフ展の作品集 部員の作品もある', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '26', category: '画集・写真集・図鑑など', title: 'Chagall/Dufy シャガール/デュフィ', description: '作品と解説', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '27', category: '画集・写真集・図鑑など', title: 'クラシックカー大全', description: '車好きは読んだほうがいい', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '28', category: '画集・写真集・図鑑など', title: 'Journey to Nowhere', description: '加藤さんというＯＢが作った本 黎明期のAIが使われている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '29', category: '画集・写真集・図鑑など', title: 'ざんねんなクルマ事典', description: 'ざんねんなクルマの事例が載っています', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '30', category: '画集・写真集・図鑑など', title: 'ますます！ざんねんなクルマ事典', description: 'ざんねんなクルマの事例が載っています', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '31', category: '画集・写真集・図鑑など', title: '四苦抜きのすすめ', description: '嘘が書いてある', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '32', category: '画集・写真集・図鑑など', title: '江戸商売図絵', description: '江戸時代の絵がたくさん載っている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '33', category: '画集・写真集・図鑑など', title: '江戸庶民風俗図絵', description: '江戸時代の絵がたくさん載っている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '34', category: '画集・写真集・図鑑など', title: '世界美術大全集１先史美術と中南米美術', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '35', category: '画集・写真集・図鑑など', title: '世界美術大全集２エジプト美術', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '36', category: '画集・写真集・図鑑など', title: '世界美術大全集３エーゲ海とギリシア・アルカイック', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '37', category: '画集・写真集・図鑑など', title: '世界美術大全集４ギリシア・クラシックとヘレニズム', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '38', category: '画集・写真集・図鑑など', title: '世界美術大全集５古代地中海とローマ', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '39', category: '画集・写真集・図鑑など', title: '世界美術大全集６ビザンティン美術', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '40', category: '画集・写真集・図鑑など', title: '世界美術大全集７西欧初期中世の美術', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '41', category: '画集・写真集・図鑑など', title: '世界美術大全集８ロマネスク', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '42', category: '画集・写真集・図鑑など', title: '世界美術大全集９ゴシック１', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '43', category: '画集・写真集・図鑑など', title: '世界美術大全集１０ゴシック２', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '44', category: '画集・写真集・図鑑など', title: '世界美術大全集１１イタリア・ルネサンス１', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '45', category: '画集・写真集・図鑑など', title: '世界美術大全集１２イタリア・ルネサンス２', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '46', category: '画集・写真集・図鑑など', title: '世界美術大全集１３イタリア・ルネサンス３', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '47', category: '画集・写真集・図鑑など', title: '世界美術大全集１４北方ルネサンス', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '48', category: '画集・写真集・図鑑など', title: '世界美術大全集１５マニエリスム', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '49', category: '画集・写真集・図鑑など', title: '世界美術大全集１９新古典主義と革命期美術', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '50', category: '画集・写真集・図鑑など', title: '世界美術大全集２６表現主義と社会派', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '51', category: '画集・写真集・図鑑など', title: '世界美術大全集２７ダダとシュルレアリスム', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
 
       // 指南書
-      { id: '52', category: '指南書', title: 'やさしい人物画 人体構造から表現方法まで', description: '棒立ちの線画から動きのある習作までがまとまっている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '53', category: '指南書', title: 'アナトミア 描くための人体の構造', description: '骨格から丁寧に人体の描き方を解説している', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '54', category: '指南書', title: 'THE ART OF ANIMAL DRAWING', description: '馬、トラ、カンガルーなどの描き方を解説している', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '55', category: '指南書', title: '絵画に挑戦！ DO ART 1(創刊号)', description: 'ビューインググリッドの方法など、超初心者向け', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '56', category: '指南書', title: '高校美術１（平成１４年）', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '57', category: '指南書', title: 'デジタルアーティストが知っておくべきアートの原則', description: '奥行など視点の解説、色使いなど（ダークな絵柄の絵も見れる）', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '58', category: '指南書', title: '油彩の混色テクニック', description: '色に対する著者の考え方がまとまっている本', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '59', category: '指南書', title: '油絵 人物を描く', description: '筆遣い、キャンバスの組み立てから描き方まで幅広く網羅', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '60', category: '指南書', title: '建築術 企画のまとめ方', description: '建物を建てる計画の立て方 みたいな？', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '61', category: '指南書', title: '油絵技法 質感を出す', description: '様々なものの質感を表現するための技法がまとまっている本', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '62', category: '指南書', title: '淡彩スケッチ入門', description: '水彩のスケッチの方法がまとまっている本', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '63', category: '指南書', title: 'デザイナーのための鉛筆デッサン', description: '鉛筆デッサンについて力強く解説している（石膏像など）', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '64', category: '指南書', title: 'カメラシリーズX 作品と撮影テクニック 絞りの基本攻略', description: '', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '65', category: '指南書', title: '手作りの革ひもアクセサリー', description: 'バンドやストラップなど、おしゃれな紐を作るのに役立つ', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '66', category: '指南書', title: '折り紙読本Ⅱ', description: 'クジャクや子猫など、多種多様にして難解な折り紙の方法がある', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '67', category: '指南書', title: '美術の表現と鑑賞', description: '中学生向けの資料集？', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '68', category: '指南書', title: 'コピックで描こう！ カラーイラスト上達メイキング', description: '帯より「アナログの本気！コピックのテクニックガイド！」', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '69', category: '指南書', title: '作る！超リアルなジオラマ', description: 'ジオラマのイラストに、素材の詳しい解説が描いてある本', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '70', category: '指南書', title: '光と色のチュートリアル デジタル塗りの極意', description: 'マンガで分かりやすく解説 ソフトはフォトショップ', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '71', category: '指南書', title: '漫画の描き方 カラー編・設定編', description: '漫画の作り方を漫画で解説している', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '72', category: '指南書', title: '油絵入門 基本から始めよう', description: '書き込まない感じの画風 段階にわけて解説している', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '73', category: '指南書', title: '始めてでも楽しくできる デッサンの基本', description: '明暗から立体感の出し方、形のとりかたまで優しく解説している', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '74', category: '指南書', title: '図解 OpenGLによる３次元CGアニメーション', description: '平成２６年発行 まだ使える可能性あり', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '75', category: '指南書', title: '服のシワの描き方 マスターブック', description: '若者の服から和服、制服、看護婦などのポージングが載っている', owner: '', note: '', status: '保管中', borrower: '' },
+      { id: '52', category: '指南書', title: 'やさしい人物画 人体構造から表現方法まで', description: '棒立ちの線画から動きのある習作までがまとまっている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '53', category: '指南書', title: 'アナトミア 描くための人体の構造', description: '骨格から丁寧に人体の描き方を解説している', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '54', category: '指南書', title: 'THE ART OF ANIMAL DRAWING', description: '馬、トラ、カンガルーなどの描き方を解説している', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '55', category: '指南書', title: '絵画に挑戦！ DO ART 1(創刊号)', description: 'ビューインググリッドの方法など、超初心者向け', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '56', category: '指南書', title: '高校美術１（平成１４年）', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '57', category: '指南書', title: 'デジタルアーティストが知っておくべきアートの原則', description: '奥行など視点の解説、色使いなど（ダークな絵柄の絵も見れる）', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '58', category: '指南書', title: '油彩の混色テクニック', description: '色に対する著者の考え方がまとまっている本', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '59', category: '指南書', title: '油絵 人物を描く', description: '筆遣い、キャンバスの組み立てから描き方まで幅広く網羅', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '60', category: '指南書', title: '建築術 企画のまとめ方', description: '建物を建てる計画の立て方 みたいな？', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '61', category: '指南書', title: '油絵技法 質感を出す', description: '様々なものの質感を表現するための技法がまとまっている本', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '62', category: '指南書', title: '淡彩スケッチ入門', description: '水彩のスケッチの方法がまとまっている本', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '63', category: '指南書', title: 'デザイナーのための鉛筆デッサン', description: '鉛筆デッサンについて力強く解説している（石膏像など）', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '64', category: '指南書', title: 'カメラシリーズX 作品と撮影テクニック 絞りの基本攻略', description: '', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '65', category: '指南書', title: '手作りの革ひもアクセサリー', description: 'バンドやストラップなど、おしゃれな紐を作るのに役立つ', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '66', category: '指南書', title: '折り紙読本Ⅱ', description: 'クジャクや子猫など、多種多様にして難解な折り紙の方法がある', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '67', category: '指南書', title: '美術の表現と鑑賞', description: '中学生向けの資料集？', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '68', category: '指南書', title: 'コピックで描こう！ カラーイラスト上達メイキング', description: '帯より「アナログの本気！コピックのテクニックガイド！」', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '69', category: '指南書', title: '作る！超リアルなジオラマ', description: 'ジオラマのイラストに、素材の詳しい解説が描いてある本', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '70', category: '指南書', title: '光と色のチュートリアル デジタル塗りの極意', description: 'マンガで分かりやすく解説 ソフトはフォトショップ', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '71', category: '指南書', title: '漫画の描き方 カラー編・設定編', description: '漫画の作り方を漫画で解説している', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '72', category: '指南書', title: '油絵入門 基本から始めよう', description: '書き込まない感じの画風 段階にわけて解説している', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '73', category: '指南書', title: '始めてでも楽しくできる デッサンの基本', description: '明暗から立体感の出し方、形のとりかたまで優しく解説している', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '74', category: '指南書', title: '図解 OpenGLによる３次元CGアニメーション', description: '平成２６年発行 まだ使える可能性あり', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '75', category: '指南書', title: '服のシワの描き方 マスターブック', description: '若者の服から和服、制服、看護婦などのポージングが載っている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
 
       // 物語など
-      { id: '76', category: '物語など', title: '宮崎駿の空想ノート', description: '宮崎駿の絵とマンガが載っている（軍隊要素多め）', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '77', category: '物語など', title: '千と千尋の神隠し（の冊子？）', description: '制作インタビューの他、三鷹の森美術館のオープン広告が載っている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '78', category: '物語など', title: 'グラフィック版 南総里見八犬伝', description: 'フルカラー。古典の王道。', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '79', category: '物語など', title: '聖なる森の物語', description: '鉛筆画の絵本 ちょっとエッセイぽい', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '80', category: '物語など', title: '風になる', description: '鉛筆と水彩画の本 短歌が載っている', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '81', category: '物語など', title: '宝石の国 １巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '82', category: '物語など', title: '宝石の国 １巻～１３巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '83', category: '物語など', title: '僕だけがいない街 １巻～８巻', description: '漫画', owner: 'XX', note: '', status: '保管中', borrower: '' },
-      { id: '84', category: '物語など', title: '忘却バッテリー １巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '85', category: '物語など', title: 'お隣の天使様にいつの間にか駄目人間にされていた件 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '86', category: '物語など', title: 'もしも徳川家康が総理大臣になったらー絶倒のアルゴナウタイー 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '87', category: '物語など', title: 'デッドプールーSAMURAIー 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '88', category: '物語など', title: '臣女（おみおんな）', description: '小説', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '89', category: '物語など', title: '屍人荘の殺人', description: '小説', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '90', category: '物語など', title: '呪術廻戦モジュロ 第１～３巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '91', category: '物語など', title: '有害無害玩具', description: '漫画', owner: 'XX', note: '', status: '保管中', borrower: '' },
-      { id: '92', category: '物語など', title: 'ライチ光クラブ', description: '漫画', owner: 'XX', note: '', status: '保管中', borrower: '' },
-      { id: '93', category: '物語など', title: 'マクロスプラス Vol.1~4', description: 'ビデオテープ', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '94', category: '物語など', title: '999号室 ROOM999 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '95', category: '物語など', title: 'エリア５１ 第１～１５巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '96', category: '物語など', title: 'EVANGERION:1.11', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '97', category: '物語など', title: 'EVANGERION:2.22', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '98', category: '物語など', title: 'EVANGERION:3.33', description: 'ブルーレイディスク・サントラビジュアルブック', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '99', category: '物語など', title: 'BLEACH 第１～７２巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '100', category: '物語など', title: 'スパイダーマン １～３', description: 'トビー・マグワイア版。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '101', category: '物語など', title: 'アメイジング・スパイダーマン １，２', description: 'アンドリュー・ガーフィールド版。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '102', category: '物語など', title: 'スパイダーマン ファー・フロム・ホーム', description: 'トム・ホランド版2作目。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '103', category: '物語など', title: 'スパイダーマン ノー・ウェイ・ホーム', description: 'トム・ホランド版3作目。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '104', category: '物語など', title: 'スパイダーマン：スパイダーバース', description: 'スパイダーバース1作目。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '105', category: '物語など', title: 'アイアンマン３', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '106', category: '物語など', title: 'レディ・プレイヤー・ワン', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '107', category: '物語など', title: 'コンスタンティン', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '108', category: '物語など', title: 'ジョン・ウィック', description: 'ブルーレイディスク。TSUTAYAのレンタル落ち', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '109', category: '物語など', title: 'オーシャンズ11，12', description: 'DVDディスク。シリーズ１，２作目', owner: '', note: '', status: '保管中', borrower: '' },
-      { id: '110', category: '物語など', title: 'シックス・センス', description: 'DVDディスク', owner: '', note: '', status: '保管中', borrower: '' }
+      { id: '76', category: '物語など', title: '宮崎駿の空想ノート', description: '宮崎駿の絵とマンガが載っている（軍隊要素多め）', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '77', category: '物語など', title: '千と千尋の神隠し（の冊子？）', description: '制作インタビューの他、三鷹の森美術館のオープン広告が載っている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '78', category: '物語など', title: 'グラフィック版 南総里見八犬伝', description: 'フルカラー。古典の王道。', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '79', category: '物語など', title: '聖なる森の物語', description: '鉛筆画の絵本 ちょっとエッセイぽい', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '80', category: '物語など', title: '風になる', description: '鉛筆と水彩画の本 短歌が載っている', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '81', category: '物語など', title: '宝石の国 １巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '82', category: '物語など', title: '宝石の国 １巻～１３巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '83', category: '物語など', title: '僕だけがいない街 １巻～８巻', description: '漫画', owner: 'XX', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '84', category: '物語など', title: '忘却バッテリー １巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '85', category: '物語など', title: 'お隣の天使様にいつの間にか駄目人間にされていた件 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '86', category: '物語など', title: 'もしも徳川家康が総理大臣になったらー絶倒のアルゴナウタイー 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '87', category: '物語など', title: 'デッドプールーSAMURAIー 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '88', category: '物語など', title: '臣女（おみおんな）', description: '小説', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '89', category: '物語など', title: '屍人荘の殺人', description: '小説', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '90', category: '物語など', title: '呪術廻戦モジュロ 第１～３巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '91', category: '物語など', title: '有害無害玩具', description: '漫画', owner: 'XX', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '92', category: '物語など', title: 'ライチ光クラブ', description: '漫画', owner: 'XX', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '93', category: '物語など', title: 'マクロスプラス Vol.1~4', description: 'ビデオテープ', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '94', category: '物語など', title: '999号室 ROOM999 第１巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '95', category: '物語など', title: 'エリア５１ 第１～１５巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '96', category: '物語など', title: 'EVANGERION:1.11', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '97', category: '物語など', title: 'EVANGERION:2.22', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '98', category: '物語など', title: 'EVANGERION:3.33', description: 'ブルーレイディスク・サントラビジュアルブック', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '99', category: '物語など', title: 'BLEACH 第１～７２巻', description: '漫画', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '100', category: '物語など', title: 'スパイダーマン １～３', description: 'トビー・マグワイア版。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '101', category: '物語など', title: 'アメイジング・スパイダーマン １，２', description: 'アンドリュー・ガーフィールド版。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '102', category: '物語など', title: 'スパイダーマン ファー・フロム・ホーム', description: 'トム・ホランド版2作目。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '103', category: '物語など', title: 'スパイダーマン ノー・ウェイ・ホーム', description: 'トム・ホランド版3作目。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '104', category: '物語など', title: 'スパイダーマン：スパイダーバース', description: 'スパイダーバース1作目。ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '105', category: '物語など', title: 'アイアンマン３', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '106', category: '物語など', title: 'レディ・プレイヤー・ワン', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '107', category: '物語など', title: 'コンスタンティン', description: 'ブルーレイディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '108', category: '物語など', title: 'ジョン・ウィック', description: 'ブルーレイディスク。TSUTAYAのレンタル落ち', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '109', category: '物語など', title: 'オーシャンズ11，12', description: 'DVDディスク。シリーズ１，２作目', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' },
+      { id: '110', category: '物語など', title: 'シックス・センス', description: 'DVDディスク', owner: '', note: '', status: '保管中', borrower: '', lentAt: '' }
     ];
 
     let books = loadBooks();
+    let trash = loadTrash();
     let currentCategory = 'ALL';
     let currentStatusFilter = 'ALL';
     let searchQuery = '';
     let sortKey = '';
     let sortAsc = true;
+
+    function formatDateTime(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${d} ${hh}:${mm}`;
+    }
 
     function loadBooks() {
       try {
@@ -720,6 +818,7 @@
             return parsed.map(b => ({
               status: '保管中',
               borrower: '',
+              lentAt: '',
               ...b
             }));
           }
@@ -728,8 +827,59 @@
       return JSON.parse(JSON.stringify(DEFAULT_BOOKS));
     }
 
-    function saveBooks() {
+    function loadTrash() {
+      try {
+        const saved = localStorage.getItem(TRASH_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function loadBackups() {
+      try {
+        const saved = localStorage.getItem(BACKUP_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    // 変更があるたびに自動バックアップを実行して保存
+    function commitChange(reason = 'データ更新') {
+      const now = formatDateTime(new Date());
       localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      localStorage.setItem(TRASH_KEY, JSON.stringify(trash));
+
+      const backups = loadBackups();
+      backups.unshift({
+        id: String(Date.now()),
+        timestamp: now,
+        reason,
+        books: JSON.parse(JSON.stringify(books)),
+        trash: JSON.parse(JSON.stringify(trash))
+      });
+      if (backups.length > MAX_BACKUPS) {
+        backups.length = MAX_BACKUPS;
+      }
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(backups));
+
+      const indicator = document.getElementById('backup-status');
+      if (indicator) {
+        indicator.textContent = `● 自動バックアップ済（${now}）`;
+      }
+    }
+
+    function initBackupIndicator() {
+      const backups = loadBackups();
+      const indicator = document.getElementById('backup-status');
+      if (backups.length > 0 && indicator) {
+        indicator.textContent = `● 自動バックアップ済（${backups[0].timestamp}）`;
+      }
     }
 
     function getCategoryBadge(cat) {
@@ -746,11 +896,13 @@
       const isLent = b.status === '貸出中';
       if (isLent) {
         const borrowerText = b.borrower ? `借主: ${escapeHtml(b.borrower)}` : '借主未記入';
+        const dateText = b.lentAt ? `貸出: ${escapeHtml(b.lentAt)}` : '';
         return `
           <button type="button" class="status-btn status-lent" onclick="handleStatusClick('${b.id}')" title="クリックで返却処理">
             ● 貸出中
           </button>
           <span class="borrower-sub">${borrowerText}</span>
+          ${dateText ? `<span class="lent-date-sub">${dateText}</span>` : ''}
         `;
       } else {
         return `
@@ -774,12 +926,84 @@
       document.getElementById('count-art').textContent = books.filter(b => b.category === '画集・写真集・図鑑など').length;
       document.getElementById('count-guide').textContent = books.filter(b => b.category === '指南書').length;
       document.getElementById('count-story').textContent = books.filter(b => b.category === '物語など').length;
+      document.getElementById('count-TRASH').textContent = trash.length;
     }
 
     function renderTable() {
       updateCounts();
+      const thead = document.getElementById('table-head');
       const tbody = document.getElementById('book-tbody');
+      const statusFilterEl = document.getElementById('status-filter');
       const q = searchQuery.trim().toLowerCase();
+
+      if (currentCategory === 'TRASH') {
+        statusFilterEl.style.display = 'none';
+        thead.innerHTML = `
+          <tr>
+            <th data-sort="removedAt">除去日時 ↕</th>
+            <th data-sort="category">ジャンル ↕</th>
+            <th data-sort="title">タイトル ↕</th>
+            <th data-sort="description">解説 ↕</th>
+            <th data-sort="owner">持ち主 ↕</th>
+            <th data-sort="note">コメント・備考欄 ↕</th>
+            <th class="no-sort" style="text-align:right;">操作</th>
+          </tr>
+        `;
+        bindSortHeaders();
+
+        let filteredTrash = trash.filter(b => {
+          if (!q) return true;
+          return (
+            (b.title || '').toLowerCase().includes(q) ||
+            (b.description || '').toLowerCase().includes(q) ||
+            (b.owner || '').toLowerCase().includes(q) ||
+            (b.note || '').toLowerCase().includes(q) ||
+            (b.removedAt || '').toLowerCase().includes(q)
+          );
+        });
+
+        if (sortKey) {
+          filteredTrash.sort((a, b) => {
+            const va = (a[sortKey] || '').toString();
+            const vb = (b[sortKey] || '').toString();
+            return sortAsc ? va.localeCompare(vb, 'ja') : vb.localeCompare(va, 'ja');
+          });
+        }
+
+        if (filteredTrash.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">ゴミ箱に履歴はありません。</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filteredTrash.map(b => `
+          <tr>
+            <td style="white-space:nowrap; font-size:12px; color:var(--text-muted);">${escapeHtml(b.removedAt || '')}</td>
+            <td>${getCategoryBadge(b.category)}</td>
+            <td class="col-title">${escapeHtml(b.title)}</td>
+            <td class="col-desc">${escapeHtml(b.description)}</td>
+            <td class="col-owner">${escapeHtml(b.owner)}</td>
+            <td class="col-note">${escapeHtml(b.note)}</td>
+            <td class="col-actions">
+              <button class="btn btn-sm btn-restore" onclick="restoreBook('${b.id}')">元に戻す</button>
+            </td>
+          </tr>
+        `).join('');
+        return;
+      }
+
+      statusFilterEl.style.display = '';
+      thead.innerHTML = `
+        <tr>
+          <th data-sort="status">貸出状況 ↕</th>
+          <th data-sort="category">ジャンル ↕</th>
+          <th data-sort="title">タイトル ↕</th>
+          <th data-sort="description">解説 ↕</th>
+          <th data-sort="owner">持ち主 ↕</th>
+          <th data-sort="note">コメント・備考欄 ↕</th>
+          <th class="no-sort" style="text-align:right;">操作</th>
+        </tr>
+      `;
+      bindSortHeaders();
 
       let filtered = books.filter(b => {
         const matchCat = currentCategory === 'ALL' || b.category === currentCategory;
@@ -795,7 +1019,8 @@
           (b.description || '').toLowerCase().includes(q) ||
           (b.owner || '').toLowerCase().includes(q) ||
           (b.note || '').toLowerCase().includes(q) ||
-          (b.borrower || '').toLowerCase().includes(q)
+          (b.borrower || '').toLowerCase().includes(q) ||
+          (b.lentAt || '').toLowerCase().includes(q)
         );
       });
 
@@ -822,7 +1047,7 @@
           <td class="col-note">${escapeHtml(b.note)}</td>
           <td class="col-actions">
             <button class="btn btn-sm" onclick="openEditModal('${b.id}')">編集</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteBook('${b.id}')">削除</button>
+            <button class="btn btn-sm btn-danger" onclick="removeBook('${b.id}')">除去</button>
           </td>
         </tr>
       `).join('');
@@ -832,6 +1057,7 @@
     const borrowBackdrop = document.getElementById('borrow-backdrop');
     const borrowForm = document.getElementById('borrow-form');
     const borrowerInput = document.getElementById('borrower-name');
+    const borrowDatetimePreview = document.getElementById('borrow-datetime-preview');
 
     window.handleStatusClick = function(id) {
       const book = books.find(b => b.id === id);
@@ -842,13 +1068,15 @@
         if (confirm(`「${book.title}」${who} を返却して「保管中」に戻しますか？`)) {
           book.status = '保管中';
           book.borrower = '';
-          saveBooks();
+          book.lentAt = '';
+          commitChange(`返却：${book.title}`);
           renderTable();
         }
       } else {
         document.getElementById('borrow-book-id').value = book.id;
         document.getElementById('borrow-book-title').textContent = `対象の本：${book.title}`;
         borrowerInput.value = '';
+        borrowDatetimePreview.value = formatDateTime(new Date());
         borrowBackdrop.classList.add('open');
         setTimeout(() => borrowerInput.focus(), 50);
       }
@@ -864,7 +1092,8 @@
       if (book) {
         book.status = '貸出中';
         book.borrower = name;
-        saveBooks();
+        book.lentAt = formatDateTime(new Date());
+        commitChange(`貸出：${book.title}（${name}）`);
         renderTable();
       }
       borrowBackdrop.classList.remove('open');
@@ -885,6 +1114,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentCategory = btn.dataset.cat;
+      sortKey = '';
       renderTable();
     });
 
@@ -900,19 +1130,21 @@
       renderTable();
     });
 
-    // ソート
-    document.querySelectorAll('th[data-sort]').forEach(th => {
-      th.addEventListener('click', () => {
-        const key = th.dataset.sort;
-        if (sortKey === key) {
-          sortAsc = !sortAsc;
-        } else {
-          sortKey = key;
-          sortAsc = true;
-        }
-        renderTable();
+    // ソート見出しイベント登録
+    function bindSortHeaders() {
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (sortKey === key) {
+            sortAsc = !sortAsc;
+          } else {
+            sortKey = key;
+            sortAsc = true;
+          }
+          renderTable();
+        });
       });
-    });
+    }
 
     // 追加・編集モーダル制御
     const backdrop = document.getElementById('modal-backdrop');
@@ -920,15 +1152,20 @@
     const statusSelect = document.getElementById('book-status');
     const editBorrowerGroup = document.getElementById('edit-borrower-group');
     const editBorrowerInput = document.getElementById('book-borrower');
+    const editLentAtInput = document.getElementById('book-lent-at');
 
     function toggleBorrowerField() {
       if (statusSelect.value === '貸出中') {
         editBorrowerGroup.style.display = 'block';
         editBorrowerInput.required = true;
+        if (!editLentAtInput.value) {
+          editLentAtInput.value = formatDateTime(new Date());
+        }
       } else {
         editBorrowerGroup.style.display = 'none';
         editBorrowerInput.required = false;
         editBorrowerInput.value = '';
+        editLentAtInput.value = '';
       }
     }
 
@@ -937,7 +1174,8 @@
     document.getElementById('btn-add').addEventListener('click', () => {
       document.getElementById('modal-title').textContent = '本を追加';
       document.getElementById('book-id').value = '';
-      document.getElementById('book-category').value = currentCategory === 'ALL' ? '画集・写真集・図鑑など' : currentCategory;
+      document.getElementById('book-category').value =
+        (currentCategory === 'ALL' || currentCategory === 'TRASH') ? '画集・写真集・図鑑など' : currentCategory;
       document.getElementById('book-title').value = '';
       document.getElementById('book-desc').value = '';
       document.getElementById('book-owner').value = '';
@@ -960,17 +1198,42 @@
       statusSelect.value = book.status || '保管中';
       toggleBorrowerField();
       editBorrowerInput.value = book.borrower || '';
+      editLentAtInput.value = book.lentAt || '';
       backdrop.classList.add('open');
     };
 
-    window.deleteBook = function(id) {
+    // 除去（ゴミ箱へ移動して履歴を残す）
+    window.removeBook = function(id) {
       const book = books.find(b => b.id === id);
       if (!book) return;
-      if (confirm(`「${book.title}」を削除しますか？`)) {
+      if (confirm(`「${book.title}」を一覧から除去して「ゴミ箱」へ移動しますか？`)) {
         books = books.filter(b => b.id !== id);
-        saveBooks();
+        trash.unshift({
+          ...book,
+          status: '保管中',
+          borrower: '',
+          lentAt: '',
+          removedAt: formatDateTime(new Date())
+        });
+        commitChange(`除去（ゴミ箱へ移動）：${book.title}`);
         renderTable();
       }
+    };
+
+    // ゴミ箱から復元
+    window.restoreBook = function(id) {
+      const item = trash.find(b => b.id === id);
+      if (!item) return;
+      trash = trash.filter(b => b.id !== id);
+      const { removedAt, ...restoredBook } = item;
+      books.unshift({
+        ...restoredBook,
+        status: '保管中',
+        borrower: '',
+        lentAt: ''
+      });
+      commitChange(`ゴミ箱から復元：${item.title}`);
+      renderTable();
     };
 
     document.getElementById('btn-cancel').addEventListener('click', () => {
@@ -986,6 +1249,7 @@
       const id = document.getElementById('book-id').value;
       const status = statusSelect.value;
       const borrower = status === '貸出中' ? editBorrowerInput.value.trim() : '';
+      const lentAt = status === '貸出中' ? (editLentAtInput.value.trim() || formatDateTime(new Date())) : '';
 
       const item = {
         id: id || String(Date.now()),
@@ -995,34 +1259,89 @@
         owner: document.getElementById('book-owner').value.trim(),
         note: document.getElementById('book-note').value.trim(),
         status,
-        borrower
+        borrower,
+        lentAt
       };
 
       if (id) {
         const idx = books.findIndex(b => b.id === id);
         if (idx !== -1) books[idx] = item;
+        commitChange(`編集：${item.title}`);
       } else {
         books.unshift(item);
+        commitChange(`追加：${item.title}`);
       }
 
-      saveBooks();
       backdrop.classList.remove('open');
       renderTable();
     });
 
+    // バックアップ履歴モーダル
+    const backupBackdrop = document.getElementById('backup-backdrop');
+    const backupListEl = document.getElementById('backup-list');
+
+    document.getElementById('btn-backups').addEventListener('click', () => {
+      const backups = loadBackups();
+      if (backups.length === 0) {
+        backupListEl.innerHTML = `<div class="empty-state" style="padding:20px;">まだバックアップ履歴がありません。変更を行うと自動で保存されます。</div>`;
+      } else {
+        backupListEl.innerHTML = backups.map((bk, idx) => `
+          <div class="backup-item">
+            <div class="backup-item-info">
+              <span class="backup-item-time">${escapeHtml(bk.timestamp)}（蔵書 ${bk.books.length}件 / ゴミ箱 ${(bk.trash || []).length}件）</span>
+              <span class="backup-item-reason">${escapeHtml(bk.reason)}</span>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="restoreBackup(${idx})">この時点に戻す</button>
+          </div>
+        `).join('');
+      }
+      backupBackdrop.classList.add('open');
+    });
+
+    window.restoreBackup = function(index) {
+      const backups = loadBackups();
+      const target = backups[index];
+      if (!target) return;
+      if (confirm(`${target.timestamp}（${target.reason}）のバックアップ時点にデータを復元しますか？`)) {
+        books = JSON.parse(JSON.stringify(target.books));
+        trash = JSON.parse(JSON.stringify(target.trash || []));
+        commitChange(`バックアップから復元（${target.timestamp}）`);
+        backupBackdrop.classList.remove('open');
+        renderTable();
+      }
+    };
+
+    document.getElementById('btn-backup-close').addEventListener('click', () => {
+      backupBackdrop.classList.remove('open');
+    });
+
+    backupBackdrop.addEventListener('click', e => {
+      if (e.target === backupBackdrop) backupBackdrop.classList.remove('open');
+    });
+
     // 初期状態に戻す
     document.getElementById('btn-reset').addEventListener('click', () => {
-      if (confirm('ブラウザに保存された変更を破棄して、初期の蔵書リストに戻しますか？')) {
+      if (confirm('ブラウザに保存された変更をリセットして、初期の蔵書リストに戻しますか？（バックアップ履歴からは復元可能です）')) {
         books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
-        saveBooks();
+        trash = [];
+        commitChange('初期状態へリセット');
         renderTable();
       }
     });
 
-    // CSV出力（Excel対応BOM付きUTF-8）
+    // CSVダウンロード（Excel対応BOM付きUTF-8）
     document.getElementById('btn-export').addEventListener('click', () => {
-      const header = ['貸出状況', '借りている人', 'ジャンル', 'タイトル', '解説', '持ち主', 'コメント・備考欄'];
-      const rows = books.map(b => [b.status || '保管中', b.borrower || '', b.category, b.title, b.description, b.owner, b.note]);
+      const header = ['貸出状況', '借りている人', '貸出日時', 'ジャンル', 'タイトル', '解説', '持ち主', 'コメント・備考欄'];
+      const rows = books.map(b => [
+        b.status || '保管中',
+        b.borrower || '',
+        b.lentAt || '',
+        b.category,
+        b.title,
+        b.description,
+        b.owner,
+        b.note
+      ]);
       const csvContent = [header, ...rows]
         .map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
         .join('\r\n');
@@ -1031,12 +1350,15 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'art_club_books.csv';
+      const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      a.download = `art_club_books_${dateStamp}.csv`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     });
 
-    // CSV読込（貸出状況列あり・なし両対応）
+    // CSV読込
     document.getElementById('csv-import').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1048,11 +1370,29 @@
           alert('有効なCSVデータが見つかりませんでした。');
           return;
         }
-        const hasStatusCol = rows[0][0] === '貸出状況';
+        const headerRow = rows[0];
+        const hasLentAtCol = headerRow[2] === '貸出日時';
+        const hasStatusCol = headerRow[0] === '貸出状況';
         const imported = [];
+
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
-          if (hasStatusCol) {
+          if (hasLentAtCol) {
+            if (!r[4] && !r[3]) continue;
+            const cat = ['画集・写真集・図鑑など', '指南書', '物語など'].includes(r[3]) ? r[3] : '画集・写真集・図鑑など';
+            const status = r[0] === '貸出中' ? '貸出中' : '保管中';
+            imported.push({
+              id: String(Date.now() + i),
+              status,
+              borrower: status === '貸出中' ? (r[1] || '') : '',
+              lentAt: status === '貸出中' ? (r[2] || '') : '',
+              category: cat,
+              title: r[4] || '',
+              description: r[5] || '',
+              owner: r[6] || '',
+              note: r[7] || ''
+            });
+          } else if (hasStatusCol) {
             if (!r[3] && !r[2]) continue;
             const cat = ['画集・写真集・図鑑など', '指南書', '物語など'].includes(r[2]) ? r[2] : '画集・写真集・図鑑など';
             const status = r[0] === '貸出中' ? '貸出中' : '保管中';
@@ -1060,6 +1400,7 @@
               id: String(Date.now() + i),
               status,
               borrower: status === '貸出中' ? (r[1] || '') : '',
+              lentAt: '',
               category: cat,
               title: r[3] || '',
               description: r[4] || '',
@@ -1073,6 +1414,7 @@
               id: String(Date.now() + i),
               status: '保管中',
               borrower: '',
+              lentAt: '',
               category: cat,
               title: r[1] || '',
               description: r[2] || '',
@@ -1083,7 +1425,7 @@
         }
         if (imported.length > 0 && confirm(`${imported.length}件のデータを読み込み、現在のリストを置き換えますか？`)) {
           books = imported;
-          saveBooks();
+          commitChange(`CSV読込（${imported.length}件）`);
           renderTable();
         }
         e.target.value = '';
@@ -1113,6 +1455,7 @@
       return rows;
     }
 
+    initBackupIndicator();
     renderTable();
   </script>
 </body>
